@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Sin Quedarte en Blanco</title>
+<style>
+  :root{
+    --fondo:#eef5f1; --superficie:#ffffff; --superficie-2:#e2efe8;
+    --tinta:#17352c; --tinta-suave:#4c6a5f; --borde:#c9ddd2;
+    --verde:#0e6b57; --verde-oscuro:#0a4f40; --coral:#e4572e; --ambar:#e9a13b;
+    --azul:#1d6f8e; --morado:#6c4a9e; --bien:#177245; --bien-fondo:#e0f2e4;
+    --mal:#b3372a; --mal-fondo:#fbe7e2; --parcial-fondo:#fdf0d8; --parcial:#8a5a12;
+    --sombra:0 10px 30px rgba(16,60,47,.12); --radio:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fondo:#0d1f1a; --superficie:#16302a; --superficie-2:#1d3d34;
+      --tinta:#eaf4ef; --tinta-suave:#a9c4b8; --borde:#2c5044;
+      --verde:#2fae8c; --verde-oscuro:#57c7a8; --coral:#ff7a52; --ambar:#f2b65c;
+      --azul:#4fb3d9; --morado:#b79ae0; --bien:#5fd598; --bien-fondo:#173d2c;
+      --mal:#ff9a8a; --mal-fondo:#46241f; --parcial-fondo:#46351a; --parcial:#f2c979;
+      --sombra:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--fondo); color:var(--tinta);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55; font-size:17px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif; line-height:1.15; margin:0 0 .4em}
+  p{margin:0 0 1em}
+  button,input,select,textarea{font:inherit; color:inherit}
+  button{cursor:pointer}
+  .contenedor{max-width:1080px;margin:0 auto;padding:20px 18px 56px}
+
+  /* Barra de sesión */
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .chip-sesion{display:inline-flex;align-items:center;gap:8px;background:var(--superficie);border:1px solid var(--borde);
+    border-radius:999px;padding:8px 14px;font-size:.92rem;font-weight:600;min-height:40px}
+  .punto{width:10px;height:10px;border-radius:50%;background:var(--ambar);flex:none}
+  .punto.activo{background:var(--bien)}
+  .barra-acciones{display:flex;flex-wrap:wrap;gap:8px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--borde);
+    background:var(--superficie);color:var(--tinta);border-radius:999px;padding:10px 20px;min-height:46px;
+    font-weight:700;text-decoration:none;transition:transform .12s ease,background .12s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-principal{background:var(--verde);border-color:var(--verde);color:#fff}
+  .btn-principal:hover{background:var(--verde-oscuro)}
+  @media (prefers-color-scheme: dark){.btn-principal{color:#0d1f1a}}
+  .btn-coral{background:var(--coral);border-color:var(--coral);color:#fff}
+  .btn-suave{background:var(--superficie-2)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-grande{padding:14px 30px;font-size:1.08rem;min-height:56px}
+
+  /* Portada */
+  .portada{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--verde-oscuro),var(--verde) 60%,var(--azul));
+    color:#fff;border-radius:28px;padding:44px 34px;box-shadow:var(--sombra);margin-bottom:28px}
+  @media (prefers-color-scheme: dark){.portada{background:linear-gradient(135deg,#0a3a30,#0e5c4a 60%,#14506b)}}
+  .portada h1{font-size:clamp(2.1rem,6vw,3.6rem);max-width:14ch}
+  .portada .lema{font-size:clamp(1.05rem,2.6vw,1.3rem);max-width:52ch;opacity:.95}
+  .etiqueta-provisional{display:inline-block;background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.65);
+    border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:700;letter-spacing:.02em;margin-bottom:16px}
+  .burbujas{position:absolute;right:-10px;top:0;height:100%;width:300px;pointer-events:none;opacity:.9}
+  @media (max-width:760px){.burbujas{display:none}.portada{padding:32px 22px}}
+  .portada-acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;position:relative;z-index:1}
+  .portada .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);color:#fff}
+  .portada .btn-coral{background:var(--coral);border-color:var(--coral)}
+
+  .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:30px}
+  @media (max-width:700px){.cifras{grid-template-columns:repeat(2,1fr)}}
+  .cifra{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);padding:16px;text-align:center}
+  .cifra b{display:block;font-size:1.7rem;font-family:Georgia,serif}
+  .cifra span{color:var(--tinta-suave);font-size:.9rem;font-weight:600}
+
+  .seccion-titulo{font-size:1.7rem;margin:8px 0 6px}
+  .seccion-sub{color:var(--tinta-suave);max-width:65ch}
+
+  .habilidades{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 34px}
+  @media (max-width:860px){.habilidades{grid-template-columns:1fr}}
+  .tarjeta-habilidad{background:var(--superficie);border:1px solid var(--borde);border-radius:22px;padding:24px;
+    box-shadow:var(--sombra);display:flex;flex-direction:column;gap:10px}
+  .icono-habilidad{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none}
+  .icono-habilidad svg{width:30px;height:30px}
+  .fondo-anclaje{background:var(--coral)} .fondo-espejo{background:var(--azul)} .fondo-pivote{background:var(--morado)}
+  .tarjeta-habilidad h3{font-size:1.35rem;margin:0}
+  .tarjeta-habilidad p{color:var(--tinta-suave);flex:1;margin:0}
+  .ejemplo-mini{background:var(--superficie-2);border-radius:14px;padding:12px 14px;font-size:.95rem}
+  .ejemplo-mini b{color:var(--verde-oscuro)}
+  @media (prefers-color-scheme: dark){.ejemplo-mini b{color:var(--verde)}}
+
+  .como-funciona{background:var(--superficie);border:1px solid var(--borde);border-radius:22px;padding:26px}
+  .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+  @media (max-width:760px){.pasos{grid-template-columns:1fr}}
+  .paso b.numero{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+    background:var(--ambar);color:#3a2a08;font-family:Georgia,serif;margin-bottom:8px}
+  .paso p{color:var(--tinta-suave);margin:0}
+
+  /* Vistas */
+  .vista{display:none}
+  .vista.activa{display:block;animation:aparece .25s ease}
+  @keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.vista.activa{animation:none}html{scroll-behavior:auto}}
+
+  .volver{margin-bottom:16px}
+  .cabecera-habilidad{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap}
+  .cabecera-habilidad h2{font-size:2rem}
+  .cabecera-habilidad p{color:var(--tinta-suave);max-width:62ch;margin:0}
+
+  .selector-nivel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 22px}
+  .selector-nivel .rotulo{font-weight:700}
+  .nivel-btn{border:2px solid var(--borde);background:var(--superficie);border-radius:999px;padding:10px 20px;
+    min-height:48px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+  .nivel-btn.elegido{border-color:var(--verde);background:var(--superficie-2);color:var(--verde-oscuro)}
+  @media (prefers-color-scheme: dark){.nivel-btn.elegido{color:var(--verde)}}
+  .nivel-btn .candado{font-size:.85rem;color:var(--tinta-suave);font-weight:600}
+  .nota-nivel{color:var(--tinta-suave);font-size:.95rem;width:100%}
+
+  .minijuegos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){.minijuegos{grid-template-columns:1fr}}
+  .tarjeta-juego{background:var(--superficie);border:1px solid var(--borde);border-radius:20px;padding:22px;
+    display:flex;flex-direction:column;gap:10px;box-shadow:var(--sombra)}
+  .tarjeta-juego h3{margin:0;font-size:1.22rem}
+  .tarjeta-juego p{color:var(--tinta-suave);flex:1;margin:0}
+  .tarjeta-juego .mejor{font-size:.9rem;font-weight:700;color:var(--ambar)}
+  @media (prefers-color-scheme: dark){.tarjeta-juego .mejor{color:var(--ambar)}}
+
+  /* Juego */
+  .panel-juego{background:var(--superficie);border:1px solid var(--borde);border-radius:24px;padding:28px;box-shadow:var(--sombra)}
+  @media (max-width:600px){.panel-juego{padding:20px 16px}}
+  .juego-cabecera{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .juego-cabecera .donde{font-weight:700;color:var(--tinta-suave)}
+  .marcador{display:flex;gap:8px;flex-wrap:wrap}
+  .marcador span{background:var(--superficie-2);border-radius:999px;padding:6px 14px;font-weight:800;min-height:36px;
+    display:inline-flex;align-items:center}
+  .barra-progreso{height:12px;background:var(--superficie-2);border-radius:999px;overflow:hidden;margin-bottom:22px}
+  .barra-progreso i{display:block;height:100%;background:linear-gradient(90deg,var(--verde),var(--ambar));
+    border-radius:999px;transition:width .35s ease}
+  .barra-tiempo{height:8px;background:var(--superficie-2);border-radius:999px;overflow:hidden;margin:-12px 0 20px;display:none}
+  .barra-tiempo i{display:block;height:100%;background:var(--coral);transition:width .25s linear}
+  .instruccion{font-size:1.12rem;font-weight:700;margin-bottom:16px}
+  .pista{color:var(--tinta-suave);font-size:.95rem;margin-top:-8px;margin-bottom:16px}
+
+  .burbuja{position:relative;background:var(--superficie-2);border-radius:20px 20px 20px 6px;
+    padding:18px 20px;font-size:1.18rem;margin:0 0 20px;overflow-wrap:break-word;word-break:break-word}
+  .burbuja .quien{display:block;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--tinta-suave);margin-bottom:6px}
+  .burbuja .ancla-resaltada{background:var(--ambar);color:#3a2a08;border-radius:6px;padding:0 6px;font-weight:800}
+
+  .opciones{display:grid;gap:12px}
+  .opcion{text-align:left;background:var(--fondo);border:2px solid var(--borde);border-radius:16px;
+    padding:16px 18px;min-height:56px;font-size:1.05rem;overflow-wrap:break-word;transition:border-color .12s ease,background .12s ease}
+  .opcion:hover:not([disabled]){border-color:var(--verde)}
+  .opcion.correcta{border-color:var(--bien);background:var(--bien-fondo)}
+  .opcion.incorrecta{border-color:var(--mal);background:var(--mal-fondo)}
+  .opcion[disabled]{cursor:default;opacity:.92}
+
+  .palabras{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .palabra{border:2px solid var(--borde);background:var(--fondo);border-radius:999px;padding:10px 18px;
+    min-height:48px;font-weight:700;font-size:1.05rem}
+  .palabra.elegida{border-color:var(--coral);background:var(--parcial-fondo)}
+  .palabra.clave-real{border-color:var(--bien);background:var(--bien-fondo)}
+  .palabra.clave-falsa{border-color:var(--mal);background:var(--mal-fondo);text-decoration:line-through}
+  .palabra[disabled]{cursor:default}
+
+  .campo{width:100%;border:2px solid var(--borde);border-radius:14px;background:var(--fondo);
+    padding:14px 16px;min-height:54px;font-size:1.08rem;margin-bottom:14px}
+  textarea.campo{min-height:96px;resize:vertical}
+  .campo:focus{outline:3px solid var(--ambar);outline-offset:1px;border-color:var(--verde)}
+  label.rotulo-campo{display:block;font-weight:700;margin-bottom:6px}
+
+  .retro{display:none;border-radius:16px;padding:18px 20px;margin-top:22px}
+  .retro.visible{display:block;animation:aparece .25s ease}
+  .retro.bien{background:var(--bien-fondo)} .retro.mal{background:var(--mal-fondo)} .retro.parcial{background:var(--parcial-fondo)}
+  .retro h3{margin:0 0 6px;font-size:1.2rem}
+  .retro p{margin:0 0 14px}
+  .retro .puntos-ganados{font-weight:800}
+
+  /* Resultado */
+  .resultado{text-align:center;background:var(--superficie);border:1px solid var(--borde);border-radius:24px;
+    padding:40px 28px;box-shadow:var(--sombra)}
+  .estrellas{display:flex;justify-content:center;gap:8px;margin:14px 0}
+  .estrellas svg{width:46px;height:46px;color:var(--borde)}
+  .estrellas svg.llena{color:var(--ambar)}
+  .resultado .puntaje-final{font-family:Georgia,serif;font-size:3rem;margin:6px 0}
+  .resultado-acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+
+  /* Formularios y paneles */
+  .rejilla-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.rejilla-2{grid-template-columns:1fr}}
+  .panel{background:var(--superficie);border:1px solid var(--borde);border-radius:20px;padding:24px;box-shadow:var(--sombra)}
+  .panel h3{font-size:1.3rem}
+  .panel p{color:var(--tinta-suave)}
+  .mensaje{display:none;border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:600}
+  .mensaje.visible{display:block}
+  .mensaje.error{background:var(--mal-fondo);color:var(--mal)}
+  .mensaje.ok{background:var(--bien-fondo);color:var(--bien)}
+  .codigo-caja{width:100%;border:2px dashed var(--ambar);border-radius:14px;background:var(--parcial-fondo);
+    padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:.95rem;word-break:break-all;margin-bottom:12px}
+  .lista-cuentas{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+  .lista-cuentas li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    background:var(--fondo);border:1px solid var(--borde);border-radius:14px;padding:12px 14px}
+  .lista-cuentas .cuando{color:var(--tinta-suave);font-size:.9rem}
+
+  .barra-habilidad{margin-bottom:18px}
+  .barra-habilidad .fila{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+  .barra-habilidad .riel{height:14px;background:var(--superficie-2);border-radius:999px;overflow:hidden}
+  .barra-habilidad .riel i{display:block;height:100%;border-radius:999px}
+  footer{margin-top:44px;color:var(--tinta-suave);font-size:.92rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <div class="barra">
+    <span class="chip-sesion"><span class="punto" id="punto-sesion"></span><span id="texto-sesion">Jugando como invitado · Nivel 1 abierto</span></span>
+    <div class="barra-acciones">
+      <button class="btn btn-suave" id="btn-ir-progreso" type="button">Mi progreso</button>
+      <button class="btn btn-suave" id="btn-ir-admin" type="button" hidden>Panel administrador</button>
+      <button class="btn" id="btn-ir-acceso" type="button">Entrar con código</button>
+      <button class="btn" id="btn-salir" type="button" hidden>Salir</button>
+    </div>
+  </div>
+
+  <!-- ============ INICIO ============ -->
+  <section class="vista activa" id="vista-inicio">
+    <div class="portada">
+      <svg class="burbujas" viewBox="0 0 300 340" aria-hidden="true">
+        <g fill="rgba(255,255,255,.16)">
+          <rect x="60" y="36" width="200" height="64" rx="20"/><path d="M96 100l-6 26 34-26z"/>
+          <rect x="20" y="150" width="170" height="56" rx="18"/><path d="M150 206l8 24-36-24z"/>
+          <rect x="90" y="252" width="190" height="58" rx="18"/><path d="M120 310l-4 24 32-24z"/>
+        </g>
+        <g fill="rgba(255,255,255,.75)">
+          <circle cx="96" cy="68" r="7"/><circle cx="126" cy="68" r="7"/><circle cx="156" cy="68" r="7"/>
+          <circle cx="70" cy="178" r="6"/><circle cx="96" cy="178" r="6"/><circle cx="122" cy="178" r="6"/>
+          <circle cx="140" cy="281" r="6"/><circle cx="166" cy="281" r="6"/><circle cx="192" cy="281" r="6"/>
+        </g>
+      </svg>
+      <span class="etiqueta-provisional">Nombre provisional · se puede cambiar</span>
+      <h1>Sin Quedarte en Blanco</h1>
+      <p class="lema">El juego para sostener cualquier conversación: escucha las palabras clave,
+      devuelve el espejo y pregunta por lo que de verdad mueve a la otra persona.</p>
+      <div class="portada-acciones">
+        <button class="btn btn-coral btn-grande" id="btn-empezar" type="button">Empezar a jugar</button>
+        <button class="btn btn-grande" id="btn-como" type="button">Cómo se juega</button>
+      </div>
+    </div>
+
+    <div class="cifras" aria-label="Tu avance">
+      <div class="cifra"><b id="cifra-puntos">0</b><span>puntos</span></div>
+      <div class="cifra"><b id="cifra-aciertos">—</b><span>de aciertos</span></div>
+      <div class="cifra"><b id="cifra-racha">0</b><span>días de racha</span></div>
+      <div class="cifra"><b id="cifra-sesiones">0</b><span>partidas jugadas</span></div>
+    </div>
+
+    <h2 class="seccion-titulo" id="titulo-habilidades">Tres habilidades, nueve juegos</h2>
+    <p class="seccion-sub">Cada habilidad se entrena con tres minijuegos y tres niveles.
+    El nivel 1 está abierto para todo el mundo; con una cuenta de cortesía se abren todos.</p>
+
+    <div class="habilidades">
+      <article class="tarjeta-habilidad">
+        <div class="icono-habilidad fondo-anclaje" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M5 13H2a10 10 0 0 0 20 0h-3"/></svg>
+        </div>
+        <h3>1 · Anclaje por asociación</h3>
+        <p>En cada frase hay dos o tres palabras que cargan la historia. Aprende a detectarlas
+        y a preguntar desde una de ellas, en vez de cambiar de tema.</p>
+        <div class="ejemplo-mini">«Volví a pintar después de <b>años</b> sin tocar un <b>lienzo</b>» →
+        «¿Qué te hizo volver al lienzo?»</div>
+        <button class="btn btn-principal" type="button" data-abrir-habilidad="anclaje">Entrenar anclaje</button>
+      </article>
+
+      <article class="tarjeta-habilidad">
+        <div class="icono-habilidad fondo-espejo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 7v10"/></svg>
+        </div>
+        <h3>2 · Espejo táctico</h3>
+        <p>Repite las últimas palabras de la otra persona, con calma y tono reflexivo.
+        Casi siempre amplía lo que dijo, sin que tengas que inventar una pregunta.</p>
+        <div class="ejemplo-mini">«…y al final decidí quedarme en el pueblo» → «¿Quedarte en el pueblo?»</div>
+        <button class="btn btn-principal" type="button" data-abrir-habilidad="espejo">Entrenar espejo</button>
+      </article>
+
+      <article class="tarjeta-habilidad">
+        <div class="icono-habilidad fondo-pivote" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg>
+        </div>
+        <h3>3 · Pivote a motivaciones</h3>
+        <p>Las preguntas de datos («¿qué haces?», «¿dónde vives?») se agotan rápido.
+        Gira hacia el porqué y el cómo, y la conversación se abre.</p>
+        <div class="ejemplo-mini">En vez de «¿dónde trabajas?» → «¿Qué te llevó a ese trabajo?»</div>
+        <button class="btn btn-principal" type="button" data-abrir-habilidad="pivote">Entrenar pivote</button>
+      </article>
+    </div>
+
+    <div class="como-funciona" id="como-funciona">
+      <h2 class="seccion-titulo">Cómo se juega</h2>
+      <div class="pasos">
+        <div class="paso"><b class="numero">1</b>
+          <p><strong>Elige una habilidad y un minijuego.</strong> Cada partida trae 6 rondas con
+          situaciones de la vida real: el taller, el mercado, la familia, el trabajo.</p></div>
+        <div class="paso"><b class="numero">2</b>
+          <p><strong>Responde como en una conversación de verdad.</strong> A veces eliges, a veces
+          escribes tu propia frase. Las tildes y las mayúsculas no te quitan puntos.</p></div>
+        <div class="paso"><b class="numero">3</b>
+          <p><strong>Sube de nivel y guarda tu avance.</strong> El nivel 2 quita las pistas y el 3
+          pone reloj. En «Mi progreso» puedes copiar tu código de avance y seguir en otro equipo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HABILIDAD ============ -->
+  <section class="vista" id="vista-habilidad">
+    <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
+    <div class="cabecera-habilidad">
+      <div class="icono-habilidad" id="hab-icono" aria-hidden="true"></div>
+      <div>
+        <h2 id="hab-titulo"></h2>
+        <p id="hab-descripcion"></p>
+      </div>
+    </div>
+    <div class="selector-nivel" role="group" aria-label="Elige el nivel">
+      <span class="rotulo">Nivel:</span>
+      <button class="nivel-btn elegido" type="button" data-nivel="1">1 · Con pistas</button>
+      <button class="nivel-btn" type="button" data-nivel="2">2 · Sin pistas <span class="candado" data-candado>· con código</span></button>
+      <button class="nivel-btn" type="button" data-nivel="3">3 · Contrarreloj <span class="candado" data-candado>· con código</span></button>
+      <span class="nota-nivel" id="nota-nivel"></span>
+    </div>
+    <div class="minijuegos" id="lista-minijuegos"></div>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section class="vista" id="vista-juego">
+    <div class="panel-juego">
+      <div class="juego-cabecera">
+        <span class="donde" id="juego-donde"></span>
+        <div class="marcador">
+          <span id="marcador-ronda">Ronda 1 de 6</span>
+          <span id="marcador-puntos">0 puntos</span>
+        </div>
+      </div>
+      <div class="barra-progreso" aria-hidden="true"><i id="barra-progreso" style="width:0%"></i></div>
+      <div class="barra-tiempo" id="barra-tiempo" aria-hidden="true"><i id="barra-tiempo-relleno" style="width:100%"></i></div>
+      <p class="instruccion" id="juego-instruccion"></p>
+      <p class="pista" id="juego-pista"></p>
+      <div id="juego-zona"></div>
+      <div class="retro" id="juego-retro" aria-live="polite">
+        <h3 id="retro-titulo"></h3>
+        <p id="retro-texto"></p>
+        <button class="btn btn-principal" id="btn-siguiente" type="button">Siguiente ronda</button>
+      </div>
+      <div style="margin-top:22px">
+        <button class="btn" id="btn-abandonar" type="button">Salir de la partida</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADO ============ -->
+  <section class="vista" id="vista-resultado">
+    <div class="resultado">
+      <h2 id="resultado-titulo">Partida terminada</h2>
+      <div class="estrellas" id="resultado-estrellas" aria-label="Estrellas ganadas"></div>
+      <p class="puntaje-final" id="resultado-puntos">0</p>
+      <p id="resultado-detalle"></p>
+      <p id="resultado-consejo" style="color:var(--tinta-suave);max-width:55ch;margin:0 auto"></p>
+      <div class="resultado-acciones">
+        <button class="btn btn-coral btn-grande" id="btn-otra-vez" type="button">Jugar otra vez</button>
+        <button class="btn btn-grande" id="btn-otros-juegos" type="button">Otros juegos</button>
+        <button class="btn btn-grande" type="button" data-volver-inicio>Inicio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACCESO ============ -->
+  <section class="vista" id="vista-acceso">
+    <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
+    <h2 class="seccion-titulo">Entrar al juego</h2>
+    <p class="seccion-sub">Con una cuenta de cortesía se abren los tres niveles de todos los juegos.
+    Pega tu código aquí. Si eres Yeiner, entra como administrador.</p>
+    <div class="mensaje" id="mensaje-acceso" role="status"></div>
+    <div class="rejilla-2" style="margin-top:18px">
+      <div class="panel">
+        <h3>Cuenta de cortesía</h3>
+        <p>El código que te entregó el administrador. Funciona en cualquier equipo: pégalo y a jugar.</p>
+        <label class="rotulo-campo" for="campo-codigo">Tu código de acceso</label>
+        <textarea class="campo" id="campo-codigo" placeholder="SQEB-…" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn btn-principal btn-grande" id="btn-entrar-codigo" type="button">Abrir todo el juego</button>
+      </div>
+      <div class="panel">
+        <h3>Administrador</h3>
+        <p>Solo para Yeiner: crea cuentas de cortesía y reparte códigos con días de acceso.</p>
+        <label class="rotulo-campo" for="campo-usuario">Usuario</label>
+        <input class="campo" id="campo-usuario" type="text" autocomplete="username" placeholder="yeiner">
+        <label class="rotulo-campo" for="campo-clave">Clave</label>
+        <input class="campo" id="campo-clave" type="password" autocomplete="current-password" placeholder="Tu clave de administrador">
+        <button class="btn btn-grande" id="btn-entrar-admin" type="button">Entrar como administrador</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section class="vista" id="vista-admin">
+    <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
+    <h2 class="seccion-titulo">Panel administrador</h2>
+    <p class="seccion-sub">Crea una cuenta de cortesía: escribe el nombre de la persona y cuántos días
+    tendrá acceso. El juego genera un código para entregarle; al pegarlo en «Entrar con código»
+    se le abren todos los niveles hasta que venza.</p>
+    <div class="mensaje" id="mensaje-admin" role="status"></div>
+    <div class="rejilla-2" style="margin-top:18px">
+      <div class="panel">
+        <h3>Nueva cuenta de cortesía</h3>
+        <label class="rotulo-campo" for="campo-nombre-cortesia">Nombre de la persona</label>
+        <input class="campo" id="campo-nombre-cortesia" type="text" placeholder="Ej.: María Fernanda">
+        <label class="rotulo-campo" for="campo-dias">Días de acceso</label>
+        <select class="campo" id="campo-dias">
+          <option value="7">7 días</option>
+          <option value="30" selected>30 días</option>
+          <option value="90">90 días</option>
+          <option value="365">365 días</option>
+        </select>
+        <button class="btn btn-principal btn-grande" id="btn-crear-cortesia" type="button">Crear cuenta y generar código</button>
+        <div id="zona-codigo-nuevo" hidden style="margin-top:18px">
+          <label class="rotulo-campo" for="codigo-nuevo">Código para entregar</label>
+          <textarea class="codigo-caja" id="codigo-nuevo" readonly rows="3"></textarea>
+          <button class="btn btn-coral" id="btn-copiar-codigo" type="button">Copiar código</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Cuentas creadas en esta sesión</h3>
+        <p>La lista vive mientras tengas esta ventana abierta. El código que entregues sigue
+        funcionando aunque cierres el juego, hasta su fecha de vencimiento.</p>
+        <ul class="lista-cuentas" id="lista-cuentas">
+          <li><span>Todavía no has creado cuentas en esta sesión.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESO ============ -->
+  <section class="vista" id="vista-progreso">
+    <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
+    <h2 class="seccion-titulo">Mi progreso</h2>
+    <p class="seccion-sub">Tu avance en esta ventana. Para no perderlo, copia tu código de progreso
+    y pégalo cuando vuelvas, aquí o en otro equipo.</p>
+    <div class="mensaje" id="mensaje-progreso" role="status"></div>
+    <div class="cifras" style="margin-top:20px">
+      <div class="cifra"><b id="prog-puntos">0</b><span>puntos totales</span></div>
+      <div class="cifra"><b id="prog-aciertos">—</b><span>de aciertos</span></div>
+      <div class="cifra"><b id="prog-racha">0</b><span>días de racha</span></div>
+      <div class="cifra"><b id="prog-sesiones">0</b><span>partidas jugadas</span></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h3>Por habilidad</h3>
+      <div id="prog-habilidades" style="margin-top:14px"></div>
+    </div>
+    <div class="rejilla-2">
+      <div class="panel">
+        <h3>Guardar mi avance</h3>
+        <p>Genera tu código de progreso y guárdalo donde quieras: en tus notas, en un mensaje para ti.</p>
+        <button class="btn btn-principal" id="btn-generar-progreso" type="button">Generar mi código</button>
+        <div id="zona-progreso-codigo" hidden style="margin-top:16px">
+          <textarea class="codigo-caja" id="codigo-progreso" readonly rows="4"></textarea>
+          <button class="btn btn-coral" id="btn-copiar-progreso" type="button">Copiar código de progreso</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Recuperar mi avance</h3>
+        <p>Pega aquí un código de progreso que hayas guardado antes y sigue donde ibas.</p>
+        <textarea class="campo" id="campo-importar" placeholder="SQEBP-…" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn" id="btn-importar" type="button">Recuperar avance</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Sin Quedarte en Blanco · nombre provisional · hecho para practicar el arte de conversar</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= LÓGICA PURA (sin pantalla) =================
+   Un solo mecanismo gobernante: toda respuesta pasa por
+   registrarRespuesta(), que es el único lugar donde nacen puntos.
+   La comparación de textos siempre usa normalizar(), así una
+   respuesta válida nunca pierde por tildes, mayúsculas o espacios. */
+
+function normalizar(texto){
+  return String(texto == null ? "" : texto)
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,;:()"«»“”'’\-—]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function palabrasDe(texto){
+  var n = normalizar(texto);
+  return n === "" ? [] : n.split(" ");
+}
+/* Puntos de una ronda: resultado 2 = plena, 1 = parcial, 0 = fallada.
+   segRestantes solo suma en el nivel contrarreloj. */
+function puntosPara(resultado, nivel, segRestantes){
+  var base = nivel === 3 ? 30 : (nivel === 2 ? 25 : 20);
+  if(resultado === 2){
+    var bono = (nivel === 3 && segRestantes > 0) ? Math.min(10, Math.round(segRestantes / 3)) : 0;
+    return base + bono;
+  }
+  if(resultado === 1) return Math.round(base / 2);
+  return 0;
+}
+/* Escribir una pregunta desde el ancla: debe nombrar el ancla y ser
+   una pregunta de verdad (cuatro palabras o más). */
+function validarAncla(respuesta, anclas){
+  var r = normalizar(respuesta);
+  if(r === "") return {resultado:0, motivo:"vacia"};
+  /* Sin resaltado, la persona elige su palabra clave: vale cualquiera
+     de las anclas fértiles de la frase, no solo la de ejemplo.
+     Raíz del ancla: «enseño» acepta «enseñar», «niños» acepta «niño».
+     Una respuesta válida nunca pierde por la forma de la palabra. */
+  var lista = Array.isArray(anclas) ? anclas : [anclas];
+  var nombra = lista.some(function(ancla){
+    var a = normalizar(ancla);
+    return a.length >= 5 ? r.indexOf(a.slice(0, -1)) !== -1
+      : (" " + r + " ").indexOf(" " + a + " ") !== -1;
+  });
+  if(!nombra) return {resultado:0, motivo:"sin-ancla"};
+  if(palabrasDe(respuesta).length < 4) return {resultado:1, motivo:"muy-corta"};
+  return {resultado:2, motivo:"bien"};
+}
+/* Espejo escrito: se acepta el eco exacto y sus variantes cortas
+   (las últimas 2, 3 o 4 palabras), con o sin signos de pregunta. */
+function intercambiarPronombres(textoNorm){
+  var mapa = {mi:"tu", tu:"mi", mis:"tus", tus:"mis", me:"te", te:"me",
+              conmigo:"contigo", contigo:"conmigo", mio:"tuyo", tuyo:"mio"};
+  return textoNorm.split(" ").map(function(p){ return mapa[p] || p; }).join(" ");
+}
+function validarEspejo(respuesta, ecosAceptados){
+  var r = normalizar(respuesta);
+  if(r === "") return {resultado:0, motivo:"vacia"};
+  for(var i = 0; i < ecosAceptados.length; i++){
+    var eco = normalizar(ecosAceptados[i]);
+    /* El espejo natural cambia el pronombre: «mi mamá» → «tu mamá». */
+    if(r === eco || r === intercambiarPronombres(eco)) return {resultado:2, motivo:"bien"};
+  }
+  /* Contiene el eco más largo pero añade palabras: espejo a medias. */
+  var largo = normalizar(ecosAceptados[0]);
+  if((r.indexOf(largo) !== -1 || r.indexOf(intercambiarPronombres(largo)) !== -1) &&
+     palabrasDe(respuesta).length <= palabrasDe(largo).length + 3){
+    return {resultado:1, motivo:"con-eco-y-mas"};
+  }
+  return {resultado:0, motivo:"sin-eco"};
+}
+var ARRANQUES_MOTIVACION = ["por que","como","que te llevo","que te hizo","que te motiva",
+  "que significa para ti","que buscas","que esperas","que aprendiste","que sientes",
+  "que te gusta","que disfrutas","para que","que cambio","que descubriste","que te mueve",
+  "como llegaste","como empezaste","que quieres","que suenas","que te enseno"];
+/* Pivote escrito: arranque de motivación + nombrar el tema. */
+function validarPivote(respuesta, temas){
+  var r = normalizar(respuesta);
+  if(r === "") return {resultado:0, motivo:"vacia"};
+  var arranque = false;
+  for(var i = 0; i < ARRANQUES_MOTIVACION.length; i++){
+    if(r.indexOf(ARRANQUES_MOTIVACION[i]) !== -1){ arranque = true; break; }
+  }
+  var tema = false;
+  for(var j = 0; j < temas.length; j++){
+    if(r.indexOf(normalizar(temas[j])) !== -1){ tema = true; break; }
+  }
+  if(arranque && tema) return {resultado:2, motivo:"bien"};
+  if(arranque && !tema) return {resultado:1, motivo:"sin-tema"};
+  if(!arranque && tema) return {resultado:1, motivo:"sin-arranque"};
+  return {resultado:0, motivo:"superficial"};
+}
+/* Caza de palabras clave: plena si el conjunto elegido es el exacto;
+   parcial si acertó alguna sin meter palabras ajenas, o la mayoría. */
+function validarCaza(elegidas, claves){
+  var e = elegidas.map(normalizar), c = claves.map(normalizar);
+  var aciertos = e.filter(function(x){ return c.indexOf(x) !== -1; }).length;
+  var ajenas = e.length - aciertos;
+  if(aciertos === c.length && ajenas === 0) return {resultado:2, aciertos:aciertos};
+  if(aciertos > 0 && (ajenas === 0 || aciertos >= Math.ceil(c.length / 2) + (ajenas > 1 ? 1 : 0))){
+    return {resultado:1, aciertos:aciertos};
+  }
+  return {resultado:0, aciertos:aciertos};
+}
+/* Códigos de acceso y de progreso: texto verificable que viaja
+   con la persona, sin depender de que el navegador guarde nada. */
+var SELLO = "sin-quedarte-en-blanco";
+function selloDe(texto){
+  var h = 5381, s = SELLO + "|" + texto;
+  for(var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+  return h.toString(36);
+}
+function codificar(prefijo, objeto){
+  var json = JSON.stringify(objeto);
+  var b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
+  var cuerpo = b64 + "." + selloDe(b64);
+  return prefijo + "-" + cuerpo.replace(/(.{4})/g, "$1-").replace(/-$/, "");
+}
+function decodificar(prefijo, codigo){
+  /* El cuerpo distingue mayúsculas de minúsculas: se respeta tal cual
+     se pegó, solo se quitan espacios y los guiones de agrupación. */
+  var limpio = String(codigo || "").trim().replace(/\s+/g, "");
+  if(limpio.toUpperCase().indexOf(prefijo + "-") !== 0) return null;
+  var cuerpo = limpio.slice(prefijo.length + 1).replace(/-/g, "");
+  var partes = cuerpo.split(".");
+  if(partes.length !== 2) return null;
+  if(selloDe(partes[0]) !== partes[1].toLowerCase()) return null;
+  try{
+    var normal = partes[0];
+    while(normal.length % 4) normal += "=";
+    return JSON.parse(decodeURIComponent(escape(atob(normal))));
+  }catch(e){ return null; }
+}
+/* ================= FIN LÓGICA PURA ================= */
+
+/* ---------- Contenido: ejemplos propios, del Caribe y de Elora ---------- */
+var BANCO_CAZA = [
+ {frase:"Este año por fin monté mi taller de pintura en el patio de la casa de mi abuela.",palabras:["año","taller","pintura","patio","abuela","casa"],claves:["taller","pintura","abuela"],explica:"«Taller», «pintura» y «abuela» cargan la historia: un oficio, una pasión y una raíz. Desde cualquiera de las tres sale una buena pregunta."},
+ {frase:"Dejé el trabajo de oficina para vender jugos en el mercado con mi hermana.",palabras:["oficina","jugos","mercado","hermana","trabajo","vender"],claves:["oficina","mercado","hermana"],explica:"El giro de oficina a mercado y la hermana son los anclas: ahí hay una decisión y una relación que contar."},
+ {frase:"Mi hijo mayor se fue a estudiar música a Bogotá y la casa quedó en silencio.",palabras:["hijo","música","Bogotá","casa","silencio","estudiar"],claves:["hijo","música","silencio"],explica:"«Hijo», «música» y «silencio» abren tres caminos: la familia, el arte y lo que se siente en casa."},
+ {frase:"Aprendí a nadar en la ciénaga con mi papá, antes de que saliera el sol.",palabras:["nadar","ciénaga","papá","sol","aprendí","antes"],claves:["ciénaga","papá","nadar"],explica:"El lugar, la persona y la acción: ciénaga, papá y nadar. Preguntar por el papá suele destapar el recuerdo completo."},
+ {frase:"La panadería de la esquina cerró después de cuarenta años vendiendo pan de queso.",palabras:["panadería","esquina","cuarenta años","pan de queso","cerró","vendiendo"],claves:["panadería","cuarenta años","pan de queso"],explica:"Cuarenta años de historia y un pan de queso famoso: dos anclas con memoria de barrio."},
+ {frase:"Estoy ahorrando para comprar una moto y recorrer la costa con mi esposa.",palabras:["ahorrando","moto","costa","esposa","comprar","recorrer"],claves:["moto","costa","esposa"],explica:"La moto es el medio, la costa el sueño y la esposa la compañía: tres preguntas posibles."},
+ {frase:"En el colegio me daba pena hablar en público, ahora dicto talleres de oratoria.",palabras:["colegio","pena","hablar en público","talleres","oratoria","ahora"],claves:["pena","hablar en público","oratoria"],explica:"El contraste entre la pena de antes y la oratoria de ahora es oro para conversar."},
+ {frase:"Mi abuelo pescaba con atarraya y nos contaba historias de la laguna.",palabras:["abuelo","pescaba","atarraya","historias","laguna","contaba"],claves:["abuelo","atarraya","historias"],explica:"Abuelo, atarraya e historias: cada una lleva a un relato distinto."},
+ {frase:"Cambiamos el techo de zinc por teja y la casa dejó de sonar como tambor.",palabras:["techo","zinc","teja","casa","tambor","sonar"],claves:["techo","teja","tambor"],explica:"«Sonar como tambor» es la imagen que pide pregunta: ahí hay humor y memoria."},
+ {frase:"Mi hija ganó una beca para estudiar enfermería y se muda el próximo mes.",palabras:["hija","beca","enfermería","muda","próximo mes","estudiar"],claves:["hija","beca","enfermería"],explica:"La beca y la enfermería hablan de esfuerzo y vocación; la hija, del orgullo de la casa."},
+ {frase:"Volví al pueblo después de veinte años y todo me pareció más pequeño.",palabras:["pueblo","veinte años","volví","pequeño","todo","pareció"],claves:["pueblo","veinte años","pequeño"],explica:"Veinte años fuera y un pueblo que se encogió: el ancla está en ese contraste."},
+ {frase:"Los domingos juego dominó con los vecinos y siempre pierde el mismo.",palabras:["domingos","dominó","vecinos","pierde","juego","siempre"],claves:["dominó","vecinos","pierde"],explica:"El dominó, los vecinos y el que siempre pierde: una historia de barrio esperando pregunta."}
+];
+var BANCO_ANCLA_PREGUNTA = [
+ {frase:"Empecé a pintar a los cuarenta, cuando mis hijos ya estaban grandes.",ancla:"pintar",opciones:["¿Y qué te hizo empezar a pintar justo a los cuarenta?","¿Cuánto cuestan los pinceles?","¿Tienes hijos?","¿Dónde queda tu casa?"],correcta:0,explica:"La pregunta nace del ancla «pintar» y pide la historia detrás, no un dato suelto."},
+ {frase:"Trabajo en un hotel de Santa Marta, pero mi sueño es tener mi propio hostal.",ancla:"hostal",opciones:["¿En qué hotel trabajas?","¿Cómo imaginas tu propio hostal?","¿Cuántas habitaciones tiene el hotel?","¿Trabajas los domingos?"],correcta:1,explica:"El ancla con futuro es «hostal»: preguntar desde ahí abre el sueño, no el horario."},
+ {frase:"Mi mamá hace los mejores pasteles de la cuadra y nunca quiso venderlos.",ancla:"pasteles",opciones:["¿De qué son los pasteles?","¿Vives con tu mamá?","¿Por qué crees que nunca quiso vender sus pasteles?","¿A qué hora almuerzan?"],correcta:2,explica:"«Pasteles» más el misterio de no venderlos: esa es la pregunta que la otra persona quiere contar."},
+ {frase:"Dejé de jugar fútbol por una lesión en la rodilla y ahora entreno a los niños del barrio.",ancla:"niños",opciones:["¿Te duele la rodilla?","¿Qué es lo que más disfrutas entrenando a los niños?","¿Cuántos años tienes?","¿El barrio es grande?"],correcta:1,explica:"La lesión es el pasado; los niños son el presente vivo. El ancla fértil es «niños»."},
+ {frase:"Aprendí inglés viendo novelas con subtítulos, sin pisar una academia.",ancla:"novelas",opciones:["¿Qué novelas te enseñaron más inglés?","¿El inglés es difícil?","¿Tienes televisor?","¿A qué hora ves televisión?"],correcta:0,explica:"Preguntar desde «novelas» convierte un dato curioso en una historia con detalles."},
+ {frase:"La finca de mi familia produce mango, pero el precio lo pone el intermediario.",ancla:"intermediario",opciones:["¿Cuántas hectáreas tiene la finca?","¿Te gusta el mango?","¿Cómo les afecta que el intermediario ponga el precio?","¿La finca queda lejos?"],correcta:2,explica:"El ancla con tensión es «intermediario»: ahí está el problema que la persona quiere contar."},
+ {frase:"Cantaba en el coro de la iglesia y un día me invitaron a grabar un disco.",ancla:"disco",opciones:["¿Vas a la iglesia los domingos?","¿Cómo fue el día que grabaste el disco?","¿El coro tiene muchos integrantes?","¿Te gusta cantar?"],correcta:1,explica:"«Disco» es el momento cumbre de la frase: preguntar por ese día abre el relato."},
+ {frase:"Mi taller de carpintería huele a cedro desde que mi papá lo fundó.",ancla:"cedro",opciones:["¿Cuánto vale la madera?","¿El taller es tuyo?","¿Qué recuerdos te trae ese olor a cedro?","¿Trabajas solo?"],correcta:2,explica:"El olor a cedro es un ancla sensorial: lleva directo a la memoria del papá."},
+ {frase:"Viajé en bus veintidós horas para ver nacer a mi primera nieta.",ancla:"nieta",opciones:["¿El bus era cómodo?","¿Cómo fue ver a tu nieta por primera vez?","¿Cuánto costó el pasaje?","¿De dónde saliste?"],correcta:1,explica:"Las veintidós horas son el esfuerzo; la nieta es el corazón. Se pregunta por el corazón."},
+ {frase:"En la universidad me cambié de carrera tres veces antes de encontrar la mía.",ancla:"carrera",opciones:["¿Qué te hizo cambiar de carrera la primera vez?","¿La universidad es pública?","¿Cuántos semestres son?","¿Estudias de día o de noche?"],correcta:0,explica:"Tres cambios de carrera esconden tres historias: se empieza por la primera."},
+ {frase:"Vendo artesanías en la playa y los turistas siempre preguntan por las mochilas.",ancla:"mochilas",opciones:["¿La playa es bonita?","¿A qué hora llegas?","¿Qué tienen las mochilas que tanto llaman la atención?","¿Vendes todos los días?"],correcta:2,explica:"«Mochilas» es el ancla concreta: desde ahí se habla del oficio y de la gente."},
+ {frase:"Mi vecino construyó su casa con botellas de vidrio y todo el barrio fue a verla.",ancla:"botellas",opciones:["¿El barrio es tranquilo?","¿Cómo se le ocurrió construir con botellas?","¿La casa es grande?","¿Tienes muchos vecinos?"],correcta:1,explica:"La idea de las botellas es lo extraordinario de la frase: ahí va la pregunta."}
+];
+var BANCO_ANCLA_ESCRIBE = [
+ {frase:"Después de años trabajando en el puerto, ahora enseño a leer a los adultos del barrio.",ancla:"enseño",anclas:["enseño","puerto","leer","adultos","barrio"],explica:"Un ejemplo: «¿Qué te llevó a enseñar a leer a los adultos del barrio?»"},
+ {frase:"Mi abuela guardaba las recetas en un cuaderno que nadie podía tocar.",ancla:"cuaderno",anclas:["cuaderno","abuela","recetas"],explica:"Un ejemplo: «¿Qué había en ese cuaderno que nadie podía tocar?»"},
+ {frase:"Vendí la bicicleta para pagar el primer semestre de mi hija.",ancla:"bicicleta",anclas:["bicicleta","semestre","hija"],explica:"Un ejemplo: «¿Qué significó para ti vender la bicicleta?»"},
+ {frase:"Los viernes nos reunimos a tocar tambora en la esquina de siempre.",ancla:"tambora",anclas:["tambora","viernes","esquina"],explica:"Un ejemplo: «¿Cómo empezaron esas reuniones de tambora?»"},
+ {frase:"Aprendí a coser mirando a mi tía, sin que ella supiera que yo aprendía.",ancla:"coser",anclas:["coser","tía"],explica:"Un ejemplo: «¿Cómo aprendiste a coser solo mirando?»"},
+ {frase:"El negocio empezó con una mesa prestada y hoy tenemos tres locales.",ancla:"mesa",anclas:["mesa","negocio","locales"],explica:"Un ejemplo: «¿Cómo fue empezar el negocio con una mesa prestada?»"},
+ {frase:"Mi perro me acompaña a caminar hasta el muelle todas las madrugadas.",ancla:"madrugadas",anclas:["madrugadas","perro","muelle","caminar"],explica:"Un ejemplo: «¿Qué tiene caminar en las madrugadas que te gusta tanto?»"},
+ {frase:"Guardé la primera carta que me escribió mi esposo, hace treinta años.",ancla:"carta",anclas:["carta","esposo"],explica:"Un ejemplo: «¿Qué decía esa carta que guardaste treinta años?»"},
+ {frase:"En el taller los niños pintan el mar de colores que el mar no tiene.",ancla:"niños",anclas:["niños","taller","mar","colores","pintan"],explica:"Un ejemplo: «¿Qué colores le ponen los niños al mar?»"},
+ {frase:"Dejé la ciudad porque extrañaba el ruido de la lluvia en el techo.",ancla:"lluvia",anclas:["lluvia","ciudad","techo"],explica:"Un ejemplo: «¿Qué extrañabas de la lluvia en el techo?»"}
+];
+var BANCO_ESPEJO_ELIGE = [
+ {frase:"Pensé en renunciar muchas veces, pero al final me quedé por mis estudiantes.",opciones:["¿Por tus estudiantes?","¿Por qué no renunciaste?","Deberías renunciar si no estás bien.","¿Cuántos estudiantes tienes?"],correcta:0,explica:"El espejo repite el cierre «por tus estudiantes» y deja que la otra persona amplíe sola."},
+ {frase:"El viaje fue largo, pero lo que más recuerdo es la llegada al amanecer.",opciones:["¿Cuántas horas duró el viaje?","¿La llegada al amanecer?","A mí también me gusta viajar.","¿En qué viajaste?"],correcta:1,explica:"«¿La llegada al amanecer?» devuelve la imagen final con tono reflexivo."},
+ {frase:"Vendimos la casa de la abuela y todavía me cuesta pasar por esa calle.",opciones:["¿En cuánto la vendieron?","Eso ya pasó, no pienses en eso.","¿Te cuesta pasar por esa calle?","¿La calle es pavimentada?"],correcta:2,explica:"El espejo recoge la emoción del cierre: «te cuesta pasar por esa calle»."},
+ {frase:"Mi jefe nunca escucha, pero esta semana por fin me dio la palabra.",opciones:["¿Te dio la palabra?","¿Tu jefe es buena persona?","Tienes que imponerte más.","¿Dónde trabajas?"],correcta:0,explica:"Repetir «te dio la palabra» invita a contar cómo fue ese momento."},
+ {frase:"Empecé el negocio con miedo, y el miedo se me quitó con el primer cliente.",opciones:["¿Cuánto vendiste el primer día?","¿Con el primer cliente?","Los negocios son así.","¿El local es arrendado?"],correcta:1,explica:"El cierre trae la escena clave: el primer cliente. El espejo la señala sin preguntar datos."},
+ {frase:"Mi hija no quiere seguir la tradición familiar de la panadería.",opciones:["¿La panadería vende bien?","Oblígala, es la tradición.","¿No quiere seguir la tradición?","¿Cuántos años tiene tu hija?"],correcta:2,explica:"«¿No quiere seguir la tradición?» abre el conflicto sin tomar partido."},
+ {frase:"Después de la enfermedad, aprendí a caminar despacio por la vida.",opciones:["¿Caminar despacio por la vida?","¿Qué enfermedad tuviste?","Hay que hacer ejercicio.","¿Cuánto caminas al día?"],correcta:0,explica:"La frase final es una metáfora personal: el espejo la devuelve para que la despliegue."},
+ {frase:"Todos opinaron sobre mi pintura, pero la única crítica que me dolió fue la de mi maestro.",opciones:["¿Cuánto vale la pintura?","¿La crítica de tu maestro?","No hagas caso a las críticas.","¿Dónde expusiste?"],correcta:1,explica:"El espejo apunta a la persona que importa en la frase: el maestro."},
+ {frase:"Nos mudamos tres veces en un año y los niños ya no quieren hacer amigos.",opciones:["¿Por qué se mudaron tanto?","Los niños se adaptan rápido.","¿Ya no quieren hacer amigos?","¿La casa nueva es grande?"],correcta:2,explica:"El cierre es la herida de la frase; el espejo la nombra con suavidad."},
+ {frase:"El curso era difícil, pero lo que me sostuvo fue el grupo de estudio.",opciones:["¿El grupo de estudio?","¿Qué curso era?","Estudiar solo es mejor.","¿Sacaste buena nota?"],correcta:0,explica:"«¿El grupo de estudio?» pide, sin pedir, la historia de ese apoyo."},
+ {frase:"Vendía dulces en el bus y soñaba con tener mi propia tienda algún día.",opciones:["¿Cuánto ganabas en el bus?","¿Tu propia tienda algún día?","Vender en buses es duro.","¿Qué dulces vendías?"],correcta:1,explica:"El sueño del cierre es lo que la persona quiere seguir contando."},
+ {frase:"Mi papá nunca me dijo que estaba orgulloso, pero guardaba todos mis dibujos.",opciones:["¿Dibujas desde niño?","Los papás son así.","¿Guardaba todos tus dibujos?","¿Tu papá vive todavía?"],correcta:2,explica:"El espejo recoge el gesto que contradice el silencio: guardar los dibujos."}
+];
+var BANCO_ESPEJO_ESCRIBE = [
+ {frase:"Lo intenté dos veces y a la tercera por fin me salió el pan como el de mi mamá.",ecos:["como el de mi mamá","el de mi mamá","de mi mamá"],explica:"El espejo sería: «¿Como el de tu mamá?»"},
+ {frase:"Trabajé diez años en lo mismo y un día simplemente no quise volver.",ecos:["no quise volver","simplemente no quise volver","quise volver"],explica:"El espejo sería: «¿No quisiste volver?»"},
+ {frase:"La casa es pequeña, pero en el patio cabe toda la familia los domingos.",ecos:["toda la familia los domingos","la familia los domingos","los domingos","toda la familia"],explica:"El espejo sería: «¿Toda la familia los domingos?»"},
+ {frase:"Me ofrecieron el ascenso, pero implicaba mudarme lejos de mis padres.",ecos:["lejos de mis padres","de mis padres","mis padres"],explica:"El espejo sería: «¿Lejos de tus padres?»"},
+ {frase:"Al principio nadie venía al taller, hasta que llegaron las señoras del barrio.",ecos:["las señoras del barrio","señoras del barrio","del barrio"],explica:"El espejo sería: «¿Las señoras del barrio?»"},
+ {frase:"Guardé silencio en la reunión porque no quise pelear con mi hermano.",ecos:["pelear con mi hermano","con mi hermano","mi hermano"],explica:"El espejo sería: «¿Pelear con tu hermano?»"},
+ {frase:"El mar estaba tan quieto esa mañana que parecía un espejo de plata.",ecos:["un espejo de plata","espejo de plata","de plata"],explica:"El espejo sería: «¿Un espejo de plata?»"},
+ {frase:"Aprendí el oficio mirando, porque mi maestro casi nunca explicaba nada.",ecos:["casi nunca explicaba nada","nunca explicaba nada","explicaba nada"],explica:"El espejo sería: «¿Casi nunca explicaba nada?»"},
+ {frase:"Vendí todo lo que tenía para abrir el local en la esquina del parque.",ecos:["la esquina del parque","esquina del parque","del parque"],explica:"El espejo sería: «¿La esquina del parque?»"},
+ {frase:"Mi voz temblaba al principio, pero el público me fue dando confianza.",ecos:["me fue dando confianza","dando confianza","confianza"],explica:"El espejo sería: «¿Te fue dando confianza?»"}
+];
+var BANCO_ESPEJO_CLASIFICA = [
+ {situacion:"—Estoy cansado de madrugar para ir a la finca.\n—«¿Cansado de madrugar?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:0,explica:"Repite el cierre con tono reflexivo: espejo en estado puro."},
+ {situacion:"—Estoy cansado de madrugar para ir a la finca.\n—«¿A qué hora te levantas?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:1,explica:"Pide un dato (la hora) y la conversación se queda en la superficie."},
+ {situacion:"—Estoy cansado de madrugar para ir a la finca.\n—«Deberías vender la finca y descansar.»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:2,explica:"Salta a aconsejar antes de escuchar: la otra persona se cierra."},
+ {situacion:"—Estoy cansado de madrugar para ir a la finca.\n—«Hablando de fincas, ¿viste el partido anoche?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:3,explica:"Abandona lo que la persona traía: cambio de tema."},
+ {situacion:"—Mi hijo ya no me llama como antes.\n—«¿Ya no te llama como antes?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:0,explica:"El espejo devuelve la frase y la madre suele contar el resto sola."},
+ {situacion:"—Mi hijo ya no me llama como antes.\n—«¿Cada cuánto te llamaba?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:1,explica:"Dato frío frente a una emoción caliente: la conversación se enfría."},
+ {situacion:"—Quiero renunciar, pero me da miedo empezar de cero.\n—«¿Empezar de cero?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:0,explica:"El espejo señala el miedo exacto sin juzgarlo."},
+ {situacion:"—Quiero renunciar, pero me da miedo empezar de cero.\n—«Renuncia ya, la vida es una sola.»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:2,explica:"Empuja a decidir antes de entender: consejo no pedido."},
+ {situacion:"—El taller quedó hermoso, aunque casi lo pierdo todo en el camino.\n—«¿Casi lo pierdes todo?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:0,explica:"El espejo rescata la parte dramática que la frase casi esconde."},
+ {situacion:"—El taller quedó hermoso, aunque casi lo pierdo todo en el camino.\n—«¿Cuánto te costó el taller?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:1,explica:"Pregunta por plata cuando la historia era de riesgo y orgullo."},
+ {situacion:"—Desde que murió mi esposo, la casa se siente demasiado grande.\n—«¿Demasiado grande?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:0,explica:"Dos palabras devueltas con calma abren el duelo sin invadirlo."},
+ {situacion:"—Desde que murió mi esposo, la casa se siente demasiado grande.\n—«¿Y has pensado en venderla?»",opciones:["Espejo táctico","Pregunta de datos","Consejo no pedido","Cambio de tema"],correcta:2,explica:"Propone una solución cuando la persona solo quería ser escuchada."}
+];
+var BANCO_PIVOTE_ELIGE = [
+ {superficial:"¿Qué haces?",opciones:["¿Qué es lo que más disfrutas de lo que haces?","¿Dónde queda tu oficina?","¿A qué hora entras a trabajar?","¿Cuánto ganas?"],correcta:0,explica:"Del dato al disfrute: la persona pasa de responder a contar."},
+ {superficial:"¿Dónde vives?",opciones:["¿Cuántos cuartos tiene tu casa?","¿Qué te gusta de vivir donde vives?","¿El arriendo es caro?","¿Queda lejos del centro?"],correcta:1,explica:"«Qué te gusta de vivir ahí» pide una valoración, no una dirección."},
+ {superficial:"¿Qué estudias?",opciones:["¿En qué semestre vas?","¿La carrera es larga?","¿Qué te llevó a estudiar eso?","¿La universidad es pública?"],correcta:2,explica:"El porqué de la carrera trae la historia completa de la elección."},
+ {superficial:"¿Tienes hijos?",opciones:["¿Cuántos años tienen?","¿Qué ha sido lo más bonito de ser mamá?","¿Van al colegio cerca?","¿Se parecen a ti?"],correcta:1,explica:"De contar hijos a contar la maternidad: ese es el pivote."},
+ {superficial:"¿De dónde eres?",opciones:["¿Qué extrañas de tu tierra?","¿Queda muy lejos?","¿Hace calor allá?","¿Cuántos habitantes tiene?"],correcta:0,explica:"«Qué extrañas» toca la raíz; la distancia solo da un número."},
+ {superficial:"¿Estás casado?",opciones:["¿Cuántos años llevan?","¿Dónde se conocieron?","¿Cómo se conocieron tú y tu esposa?","¿Tienen anillos?"],correcta:2,explica:"El cómo se conocieron es una historia; el estado civil, un dato."},
+ {superficial:"¿Qué vendes?",opciones:["¿A cómo vendes?","¿Qué te hizo dedicarte a vender eso?","¿Vendes todos los días?","¿El puesto es tuyo?"],correcta:1,explica:"Detrás de cada oficio hay una decisión: el pivote la busca."},
+ {superficial:"¿Viajas mucho?",opciones:["¿Cuál viaje te cambió la manera de ver las cosas?","¿Cuántos países conoces?","¿Viajas en avión o en bus?","¿Viajas solo?"],correcta:0,explica:"Un viaje que cambió algo vale más que la lista de países."},
+ {superficial:"¿Te gusta la música?",opciones:["¿Qué música escuchas?","¿Tocas algún instrumento?","¿Qué canción te devuelve a tu infancia?","¿Vas a conciertos?"],correcta:2,explica:"La canción de la infancia abre memoria, no gustos de catálogo."},
+ {superficial:"¿Trabajas en el campo?",opciones:["¿Qué cultivas?","¿Qué te enseña la tierra que no se aprende en libros?","¿La finca es grande?","¿Madrugas mucho?"],correcta:1,explica:"El pivote convierte un oficio en una filosofía de vida."},
+ {superficial:"¿Eres profesor?",opciones:["¿Qué te hizo querer enseñar?","¿Cuántos alumnos tienes?","¿En qué colegio?","¿Te pagan bien?"],correcta:0,explica:"La vocación se cuenta; el número de alumnos se responde y se acaba."},
+ {superficial:"¿Pintas?",opciones:["¿Cuánto vale un cuadro tuyo?","¿Pintas con óleo o acrílico?","¿Qué buscas decir cuando pintas?","¿Dónde expones?"],correcta:2,explica:"«Qué buscas decir» va a la intención: ahí vive el artista."}
+];
+var BANCO_PIVOTE_ABRE = [
+ {contexto:"Acabas de conocer a alguien en una fila del banco.",opciones:["¿Qué te trae por aquí hoy?","¿Cuánto tiempo llevas en la fila?","¿Este banco es bueno?","¿Vienes seguido?"],correcta:0,explica:"«Qué te trae» abre el motivo del día; las demás se responden con una palabra."},
+ {contexto:"Un vecino te cuenta que abrió una tienda en la esquina.",opciones:["¿A qué hora abres?","¿Qué te animó a abrir la tienda justo ahora?","¿Vendes gaseosa?","¿El local es arrendado?"],correcta:1,explica:"El momento elegido («justo ahora») esconde la motivación."},
+ {contexto:"Una compañera dice que está aprendiendo a manejar.",opciones:["¿El carro es automático?","¿Cuántas clases llevas?","¿Qué te hizo decidirte a aprender a manejar?","¿Ya tienes licencia?"],correcta:2,explica:"La decisión de aprender trae miedo, libertad o necesidad: historia segura."},
+ {contexto:"Un amigo volvió de vivir dos años en otra ciudad.",opciones:["¿Qué fue lo que más te cambió de vivir allá?","¿Hacía frío?","¿Cuánto pagabas de arriendo?","¿Volviste en bus?"],correcta:0,explica:"Preguntar por el cambio personal abre dos años de vida."},
+ {contexto:"Una señora vende flores en la puerta del cementerio.",opciones:["¿A cómo las flores?","¿Desde qué hora estás aquí?","¿Qué te ha enseñado trabajar entre flores y despedidas?","¿Vendes todos los días?"],correcta:2,explica:"Su oficio toca la vida y la muerte: el pivote lo reconoce."},
+ {contexto:"Un joven dice que entrena fútbol todos los días a las cinco de la mañana.",opciones:["¿En qué cancha entrenas?","¿Qué sueñas lograr con tanto entrenamiento?","¿Tienes buenos guayos?","¿Desayunas antes?"],correcta:1,explica:"Detrás de la disciplina hay un sueño: se pregunta por el sueño."},
+ {contexto:"Tu tía cumple sesenta años y dice que se siente mejor que nunca.",opciones:["¿Qué te ha enseñado la vida que a los veinte no sabías?","¿Cuántos invitados vienen?","¿Habrá pastel?","¿Te sientes vieja?"],correcta:0,explica:"Sesenta años de aprendizaje merecen una pregunta a su altura."},
+ {contexto:"Un artesano te muestra una hamaca tejida a mano.",opciones:["¿Cuánto cuesta?","¿Cuánto te demoras haciéndola?","¿Quién te enseñó a tejer así?","¿Tienes de otros colores?"],correcta:2,explica:"«Quién te enseñó» trae al maestro y la tradición detrás de la hamaca."},
+ {contexto:"Una amiga adoptó un perro callejero hace un mes.",opciones:["¿Qué raza es?","¿Cómo te cambió la rutina desde que llegó el perro?","¿Come mucho?","¿Ya lo vacunaste?"],correcta:1,explica:"El cambio en la rutina es la historia; la raza es un dato."},
+ {contexto:"Un compañero de trabajo va a jubilarse el próximo mes.",opciones:["¿Qué es lo primero que quieres hacer con tu tiempo libre?","¿Cuántos años trabajaste?","¿La pensión alcanza?","¿Harán fiesta?"],correcta:0,explica:"El futuro que imagina dice más que los años que suma."},
+ {contexto:"Una niña del taller pintó el mar de color morado.",opciones:["¿Por qué el mar morado?","El mar no es morado, ¿cierto?","¿Te gusta pintar?","¿Qué colores usaste?"],correcta:0,explica:"Preguntar por su porqué valida su mirada y la deja explicar su mundo."},
+ {contexto:"Un taxista te dice que conoce la ciudad como la palma de su mano.",opciones:["¿Cuánto vale la carrera?","¿Cuál es la historia más curiosa que te ha pasado en el taxi?","¿El carro es tuyo?","¿Trabajas de noche?"],correcta:1,explica:"Su taxi es un archivo de historias: se le pide la mejor."}
+];
+var BANCO_PIVOTE_ESCRIBE = [
+ {contexto:"Alguien te dice: «Soy enfermera en el hospital del pueblo».",superficial:"¿En qué hospital trabajas?",temas:["enfermera","enfermeria","hospital","cuidar","pacientes"],explica:"Un pivote posible: «¿Qué te llevó a ser enfermera?»"},
+ {contexto:"Alguien te dice: «Tengo una tienda de barrio desde hace quince años».",superficial:"¿Dónde queda la tienda?",temas:["tienda","negocio","barrio","vender"],explica:"Un pivote posible: «¿Cómo empezaste con la tienda?»"},
+ {contexto:"Alguien te dice: «Estudio administración en la universidad».",superficial:"¿En qué semestre vas?",temas:["administracion","estudiar","carrera","universidad"],explica:"Un pivote posible: «¿Qué te llevó a estudiar administración?»"},
+ {contexto:"Alguien te dice: «Me mudé a Santa Marta hace un año».",superficial:"¿En qué barrio vives?",temas:["santa marta","mudarte","mudar","ciudad","vivir"],explica:"Un pivote posible: «¿Qué te trajo a vivir a Santa Marta?»"},
+ {contexto:"Alguien te dice: «Toco el acordeón en un conjunto vallenato».",superficial:"¿Dónde tocan?",temas:["acordeon","vallenato","musica","tocar"],explica:"Un pivote posible: «¿Cómo llegaste al acordeón?»"},
+ {contexto:"Alguien te dice: «Soy madre de tres hijos».",superficial:"¿Qué edades tienen?",temas:["madre","hijos","mama","maternidad"],explica:"Un pivote posible: «¿Qué ha sido lo más bonito de ser madre?»"},
+ {contexto:"Alguien te dice: «Trabajo como guía de turistas».",superficial:"¿Qué lugares muestras?",temas:["guia","turistas","turismo","mostrar"],explica:"Un pivote posible: «¿Qué disfrutas de ser guía de turistas?»"},
+ {contexto:"Alguien te dice: «Hago pan en un horno de leña».",superficial:"¿A qué hora horneas?",temas:["pan","horno","lena","hornear"],explica:"Un pivote posible: «¿Quién te enseñó a hacer pan en horno de leña?»"},
+ {contexto:"Alguien te dice: «Volví a estudiar después de los cincuenta».",superficial:"¿Qué estás estudiando?",temas:["estudiar","estudio","cincuenta","volver"],explica:"Un pivote posible: «¿Qué te hizo volver a estudiar?»"},
+ {contexto:"Alguien te dice: «Cuido el jardín de la cuadra con los vecinos».",superficial:"¿Qué flores hay?",temas:["jardin","vecinos","cuadra","flores","cuidar"],explica:"Un pivote posible: «¿Cómo nació la idea de cuidar el jardín?»"}
+];
+
+var HABILIDADES = {
+  anclaje:{nombre:"Anclaje por asociación",clase:"fondo-anclaje",
+    icono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M5 13H2a10 10 0 0 0 20 0h-3"/></svg>',
+    descripcion:"Cada frase trae dos o tres palabras que cargan la historia. Si aprendes a verlas, nunca te falta de qué preguntar: eliges una y preguntas desde ahí.",
+    consejo:"Escucha buscando sustantivos con historia: personas, lugares, objetos y momentos. Ahí viven tus próximas preguntas."},
+  espejo:{nombre:"Espejo táctico",clase:"fondo-espejo",
+    icono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 7v10"/></svg>',
+    descripcion:"Repite las últimas palabras de la otra persona, despacio y con tono reflexivo, como quien piensa en voz alta. La mayoría amplía lo que dijo sin que tengas que inventar nada.",
+    consejo:"El espejo funciona con calma: repite el cierre, haz una pausa y deja que el silencio trabaje por ti."},
+  pivote:{nombre:"Pivote a motivaciones",clase:"fondo-pivote",
+    icono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg>',
+    descripcion:"Las preguntas de datos se responden en una palabra y la conversación muere. Gira hacia el porqué y el cómo: ahí aparecen las motivaciones, y con ellas, la conversación de verdad.",
+    consejo:"Antes de preguntar un dato, pregúntate: ¿qué mueve a esta persona? Esa es tu pregunta."}
+};
+var MINIJUEGOS = {
+  anclaje:[
+    {id:"caza",nombre:"Caza la palabra clave",tipo:"caza",banco:BANCO_CAZA,
+     descripcion:"Lee la frase y toca las palabras que cargan la historia. Son dos o tres: ni todas, ni cualquiera.",
+     instruccion:"Toca las palabras clave de esta frase y luego comprueba.",
+     pista:"Busca personas, lugares, objetos y momentos con historia."},
+    {id:"pregunta-ancla",nombre:"Pregunta desde el ancla",tipo:"opcion-ancla",banco:BANCO_ANCLA_PREGUNTA,
+     descripcion:"Te damos la frase, sin resaltados. Descubre la palabra clave y elige la pregunta que de verdad nace de ella.",
+     instruccion:"¿Cuál pregunta nace de una palabra clave?",
+     pista:"Busca la palabra con historia: la buena pregunta la nombra y pide el relato, no un dato."},
+    {id:"escribe-ancla",nombre:"Tu turno de preguntar",tipo:"escribe-ancla",banco:BANCO_ANCLA_ESCRIBE,
+     descripcion:"Sin opciones ni resaltados: elige tú la palabra clave y escribe tu pregunta. Como en la vida real.",
+     instruccion:"Escribe una pregunta que nazca de una palabra clave de la frase.",
+     pista:"Elige una palabra con historia y pregunta por lo que trae."}
+  ],
+  espejo:[
+    {id:"elige-espejo",nombre:"Elige el eco",tipo:"opcion-frase",banco:BANCO_ESPEJO_ELIGE,
+     descripcion:"Cuatro respuestas posibles y solo una es espejo. Las demás interrogan, aconsejan o se van por otro tema.",
+     instruccion:"¿Cuál respuesta es el espejo táctico?",
+     pista:"El espejo repite las últimas palabras, sin añadir consejo ni datos."},
+    {id:"escribe-espejo",nombre:"Escribe el espejo",tipo:"escribe-espejo",banco:BANCO_ESPEJO_ESCRIBE,
+     descripcion:"Escribe tú el eco: las últimas palabras de la frase, como pregunta reflexiva.",
+     instruccion:"Escribe el espejo: repite el cierre de la frase.",
+     pista:"Dos a cuatro palabras del final, entre signos de pregunta si quieres."},
+    {id:"espejo-o-no",nombre:"¿Espejo o interrogatorio?",tipo:"opcion-situacion",banco:BANCO_ESPEJO_CLASIFICA,
+     descripcion:"Mira el intercambio y clasifica la respuesta: espejo, dato, consejo o cambio de tema.",
+     instruccion:"¿Qué tipo de respuesta es la segunda frase?",
+     pista:"Fíjate en si repite, si pide un dato, si aconseja o si cambia de tema."}
+  ],
+  pivote:[
+    {id:"del-que-al-porque",nombre:"Del qué al porqué",tipo:"opcion-superficial",banco:BANCO_PIVOTE_ELIGE,
+     descripcion:"Te damos la pregunta superficial de siempre. Elige su versión con fondo.",
+     instruccion:"¿Cuál es el pivote de esta pregunta?",
+     pista:"El pivote pregunta por el porqué, el cómo o lo que se disfruta."},
+    {id:"que-abre-mas",nombre:"¿Qué abre más?",tipo:"opcion-contexto",banco:BANCO_PIVOTE_ABRE,
+     descripcion:"En cada situación, una pregunta abre la conversación y las demás la cierran en una palabra.",
+     instruccion:"¿Cuál pregunta abre más la conversación?",
+     pista:"La que no se puede responder con sí, no o un número."},
+    {id:"escribe-pivote",nombre:"Escribe el pivote",tipo:"escribe-pivote",banco:BANCO_PIVOTE_ESCRIBE,
+     descripcion:"Te mostramos la pregunta superficial que hay que evitar. Escribe tú la versión con fondo.",
+     instruccion:"Escribe una pregunta de fondo sobre lo que te dijeron.",
+     pista:"Empieza con por qué, cómo, qué te llevó, qué disfrutas… y nombra el tema."}
+  ]
+};
+
+/* ---------- Estado ---------- */
+var CLAVE_ADMIN = "macondo2026"; /* provisional: Yeiner la puede cambiar */
+var sesion = {tipo:"invitado", nombre:"Invitado", vence:null};
+var progreso = progresoVacio();
+var cuentasCreadas = [];
+var habilidadActual = "anclaje";
+var nivelElegido = 1;
+var partida = null;
+
+function progresoVacio(){
+  return {puntos:0, sesiones:0, rondas:0, aciertos:0, racha:0, ultimoDia:null,
+    porHabilidad:{anclaje:{rondas:0,aciertos:0,puntos:0},
+                  espejo:{rondas:0,aciertos:0,puntos:0},
+                  pivote:{rondas:0,aciertos:0,puntos:0}},
+    mejores:{}};
+}
+function $(id){ return document.getElementById(id); }
+function accesoCompleto(){ return sesion.tipo === "admin" || sesion.tipo === "cortesia"; }
+function mezclar(lista){
+  var copia = lista.slice();
+  for(var i = copia.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = copia[i]; copia[i] = copia[j]; copia[j] = t;
+  }
+  return copia;
+}
+function escapar(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+function mostrarVista(id){
+  var vistas = document.querySelectorAll(".vista");
+  for(var i = 0; i < vistas.length; i++) vistas[i].classList.remove("activa");
+  $(id).classList.add("activa");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function mensaje(id, texto, tipo){
+  var el = $(id);
+  el.textContent = texto;
+  el.className = "mensaje visible " + tipo;
+}
+function ocultarMensaje(id){ $(id).className = "mensaje"; }
+
+/* ---------- Sesión y acceso ---------- */
+function pintarSesion(){
+  var texto, activo = accesoCompleto();
+  if(sesion.tipo === "admin") texto = "Administrador · Yeiner · todo abierto";
+  else if(sesion.tipo === "cortesia"){
+    var fecha = new Date(sesion.vence).toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"});
+    texto = "Cuenta de cortesía · " + sesion.nombre + " · hasta el " + fecha;
+  } else texto = "Jugando como invitado · Nivel 1 abierto";
+  $("texto-sesion").textContent = texto;
+  $("punto-sesion").className = "punto" + (activo ? " activo" : "");
+  $("btn-ir-admin").hidden = sesion.tipo !== "admin";
+  $("btn-salir").hidden = !activo;
+  $("btn-ir-acceso").hidden = activo;
+  var candados = document.querySelectorAll("[data-candado]");
+  for(var i = 0; i < candados.length; i++) candados[i].hidden = activo;
+}
+function entrarConCodigo(){
+  ocultarMensaje("mensaje-acceso");
+  var datos = decodificar("SQEB", $("campo-codigo").value);
+  if(!datos || datos.tipo !== "cortesia"){
+    mensaje("mensaje-acceso","Ese código no se reconoce. Revisa que esté completo, tal como te lo entregaron.","error");
+    return;
+  }
+  if(Date.now() > datos.vence){
+    mensaje("mensaje-acceso","Esta cuenta de cortesía venció el " +
+      new Date(datos.vence).toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}) +
+      ". Pide un código nuevo al administrador.","error");
+    return;
+  }
+  sesion = {tipo:"cortesia", nombre:datos.nombre, vence:datos.vence};
+  pintarSesion();
+  mensaje("mensaje-acceso","Bienvenido, " + datos.nombre + ". Todos los niveles están abiertos para ti.","ok");
+  setTimeout(function(){ mostrarVista("vista-inicio"); }, 900);
+}
+function entrarAdmin(){
+  ocultarMensaje("mensaje-acceso");
+  var usuario = normalizar($("campo-usuario").value);
+  var clave = $("campo-clave").value;
+  if(usuario !== "yeiner" || clave !== CLAVE_ADMIN){
+    mensaje("mensaje-acceso","Usuario o clave incorrectos. Inténtalo de nuevo.","error");
+    return;
+  }
+  sesion = {tipo:"admin", nombre:"Yeiner", vence:null};
+  pintarSesion();
+  mostrarVista("vista-admin");
+}
+function salir(){
+  sesion = {tipo:"invitado", nombre:"Invitado", vence:null};
+  pintarSesion();
+  mostrarVista("vista-inicio");
+}
+function crearCortesia(){
+  ocultarMensaje("mensaje-admin");
+  var nombre = $("campo-nombre-cortesia").value.trim();
+  var dias = parseInt($("campo-dias").value, 10);
+  if(nombre === ""){
+    mensaje("mensaje-admin","Escribe el nombre de la persona para crear su cuenta.","error");
+    return;
+  }
+  var vence = Date.now() + dias * 24 * 60 * 60 * 1000;
+  var codigo = codificar("SQEB", {tipo:"cortesia", nombre:nombre, vence:vence});
+  cuentasCreadas.unshift({nombre:nombre, dias:dias, vence:vence, codigo:codigo});
+  $("codigo-nuevo").value = codigo;
+  $("zona-codigo-nuevo").hidden = false;
+  pintarCuentas();
+  mensaje("mensaje-admin","Cuenta creada para " + nombre + " por " + dias + " días. Entrégale el código tal cual.","ok");
+}
+function pintarCuentas(){
+  var lista = $("lista-cuentas");
+  if(cuentasCreadas.length === 0){
+    lista.innerHTML = "<li><span>Todavía no has creado cuentas en esta sesión.</span></li>";
+    return;
+  }
+  lista.innerHTML = cuentasCreadas.map(function(c, i){
+    var fecha = new Date(c.vence).toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"});
+    return "<li><span><strong>" + escapar(c.nombre) + "</strong> · " + c.dias +
+      " días<br><span class='cuando'>vence el " + fecha + "</span></span>" +
+      "<button class='btn btn-suave' type='button' data-copiar-cuenta='" + i + "'>Copiar código</button></li>";
+  }).join("");
+  var botones = lista.querySelectorAll("[data-copiar-cuenta]");
+  for(var i = 0; i < botones.length; i++){
+    botones[i].addEventListener("click", function(){
+      copiarTexto(cuentasCreadas[Number(this.getAttribute("data-copiar-cuenta"))].codigo, this);
+    });
+  }
+}
+function copiarTexto(texto, boton){
+  function listo(){
+    if(!boton) return;
+    var antes = boton.textContent;
+    boton.textContent = "Copiado";
+    setTimeout(function(){ boton.textContent = antes; }, 1600);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(listo, function(){ listo(); });
+  } else listo();
+}
+
+/* ---------- Inicio y progreso ---------- */
+function pintarCifras(){
+  var pct = progreso.rondas > 0 ? Math.round(100 * progreso.aciertos / progreso.rondas) + "%" : "—";
+  $("cifra-puntos").textContent = progreso.puntos;
+  $("cifra-aciertos").textContent = pct;
+  $("cifra-racha").textContent = progreso.racha;
+  $("cifra-sesiones").textContent = progreso.sesiones;
+  $("prog-puntos").textContent = progreso.puntos;
+  $("prog-aciertos").textContent = pct;
+  $("prog-racha").textContent = progreso.racha;
+  $("prog-sesiones").textContent = progreso.sesiones;
+  var colores = {anclaje:"var(--coral)", espejo:"var(--azul)", pivote:"var(--morado)"};
+  $("prog-habilidades").innerHTML = Object.keys(HABILIDADES).map(function(clave){
+    var d = progreso.porHabilidad[clave];
+    var p = d.rondas > 0 ? Math.round(100 * d.aciertos / d.rondas) : 0;
+    return "<div class='barra-habilidad'><div class='fila'><span>" + HABILIDADES[clave].nombre +
+      "</span><span>" + d.puntos + " puntos · " + (d.rondas ? p + "% de aciertos" : "sin jugar todavía") +
+      "</span></div><div class='riel'><i style='width:" + p + "%;background:" + colores[clave] + "'></i></div></div>";
+  }).join("");
+}
+function generarCodigoProgreso(){
+  var codigo = codificar("SQEBP", progreso);
+  $("codigo-progreso").value = codigo;
+  $("zona-progreso-codigo").hidden = false;
+}
+function importarProgreso(){
+  ocultarMensaje("mensaje-progreso");
+  var datos = decodificar("SQEBP", $("campo-importar").value);
+  if(!datos || typeof datos.puntos !== "number" || !datos.porHabilidad){
+    mensaje("mensaje-progreso","Ese código de progreso no se reconoce. Revisa que esté completo.","error");
+    return;
+  }
+  progreso = datos;
+  pintarCifras();
+  mensaje("mensaje-progreso","Avance recuperado: " + progreso.puntos + " puntos y racha de " +
+    progreso.racha + " días. A seguir jugando.","ok");
+}
+
+/* ---------- Pantalla de habilidad ---------- */
+function abrirHabilidad(clave){
+  habilidadActual = clave;
+  var h = HABILIDADES[clave];
+  var icono = $("hab-icono");
+  icono.className = "icono-habilidad " + h.clase;
+  icono.innerHTML = h.icono;
+  $("hab-titulo").textContent = h.nombre;
+  $("hab-descripcion").textContent = h.descripcion;
+  pintarNivel();
+  $("lista-minijuegos").innerHTML = MINIJUEGOS[clave].map(function(j){
+    var mejor = progreso.mejores[clave + "-" + j.id + "-" + nivelElegido];
+    return "<article class='tarjeta-juego'><h3>" + j.nombre + "</h3><p>" + j.descripcion + "</p>" +
+      (mejor ? "<span class='mejor'>Tu mejor marca en este nivel: " + mejor + " puntos</span>" : "") +
+      "<button class='btn btn-principal' type='button' data-jugar='" + j.id + "'>Jugar · 6 rondas</button></article>";
+  }).join("");
+  var botones = $("lista-minijuegos").querySelectorAll("[data-jugar]");
+  for(var i = 0; i < botones.length; i++){
+    botones[i].addEventListener("click", function(){
+      iniciarPartida(habilidadActual, this.getAttribute("data-jugar"), nivelElegido);
+    });
+  }
+  mostrarVista("vista-habilidad");
+}
+function pintarNivel(){
+  var botones = document.querySelectorAll(".nivel-btn");
+  for(var i = 0; i < botones.length; i++){
+    botones[i].classList.toggle("elegido", Number(botones[i].getAttribute("data-nivel")) === nivelElegido);
+  }
+  var notas = {
+    1:"Nivel 1: con pistas y sin reloj. Cada acierto vale 20 puntos.",
+    2:"Nivel 2: sin pistas. Cada acierto vale 25 puntos.",
+    3:"Nivel 3: contrarreloj, 30 segundos por ronda. Acierto de 30 puntos y bono por rapidez."
+  };
+  $("nota-nivel").textContent = notas[nivelElegido] +
+    (nivelElegido > 1 && !accesoCompleto() ? " Este nivel se abre con una cuenta de cortesía." : "");
+}
+function elegirNivel(nivel){
+  if(nivel > 1 && !accesoCompleto()){
+    mostrarVista("vista-acceso");
+    mensaje("mensaje-acceso","Los niveles 2 y 3 se abren con una cuenta de cortesía. Pega tu código aquí, o sigue jugando el nivel 1.","error");
+    return;
+  }
+  nivelElegido = nivel;
+  abrirHabilidad(habilidadActual);
+}
+
+/* ---------- Motor de partida ----------
+   registrarRespuesta() es el único camino a los puntos: se llama
+   una sola vez por ronda (bandera resuelta) y actualiza partida,
+   progreso y pantalla en el mismo acto. Nada de lectores viejos. */
+function iniciarPartida(habilidad, juegoId, nivel){
+  var juego = null;
+  MINIJUEGOS[habilidad].forEach(function(j){ if(j.id === juegoId) juego = j; });
+  partida = {
+    habilidad:habilidad, juego:juego, nivel:nivel,
+    items:mezclar(juego.banco).slice(0, 6),
+    indice:0, puntos:0, aciertos:0, resuelta:false,
+    inicioRonda:0, temporizador:null, segRestantes:0
+  };
+  mostrarVista("vista-juego");
+  pintarRonda();
+}
+function itemActual(){ return partida.items[partida.indice]; }
+function pintarRonda(){
+  var item = itemActual(), juego = partida.juego;
+  partida.resuelta = false;
+  $("juego-donde").textContent = HABILIDADES[partida.habilidad].nombre + " · " + juego.nombre +
+    " · Nivel " + partida.nivel;
+  $("marcador-ronda").textContent = "Ronda " + (partida.indice + 1) + " de " + partida.items.length;
+  $("marcador-puntos").textContent = partida.puntos + " puntos";
+  $("barra-progreso").style.width = Math.round(100 * partida.indice / partida.items.length) + "%";
+  $("juego-instruccion").textContent = juego.instruccion;
+  $("juego-pista").textContent = partida.nivel === 1 ? juego.pista : "";
+  $("juego-pista").style.display = partida.nivel === 1 ? "block" : "none";
+  $("juego-retro").className = "retro";
+  var zona = $("juego-zona");
+  zona.innerHTML = "";
+
+  if(juego.tipo === "caza"){
+    zona.innerHTML = burbuja("Te dicen", item.frase) +
+      "<div class='palabras' id='zona-palabras'>" +
+      mezclar(item.palabras).map(function(p){
+        return "<button class='palabra' type='button' data-palabra='" + escapar(p) + "'>" + escapar(p) + "</button>";
+      }).join("") + "</div>" +
+      "<button class='btn btn-principal btn-grande' id='btn-comprobar' type='button' disabled>Comprobar</button>";
+    var elegidas = [];
+    var botones = zona.querySelectorAll(".palabra");
+    for(var i = 0; i < botones.length; i++){
+      botones[i].addEventListener("click", function(){
+        var p = this.getAttribute("data-palabra");
+        var pos = elegidas.indexOf(p);
+        if(pos !== -1){ elegidas.splice(pos, 1); this.classList.remove("elegida"); }
+        else if(elegidas.length < 3){ elegidas.push(p); this.classList.add("elegida"); }
+        $("btn-comprobar").disabled = elegidas.length === 0;
+      });
+    }
+    $("btn-comprobar").addEventListener("click", function(){
+      var v = validarCaza(elegidas, item.claves);
+      var todas = zona.querySelectorAll(".palabra");
+      for(var k = 0; k < todas.length; k++){
+        var p = todas[k].getAttribute("data-palabra");
+        todas[k].disabled = true;
+        var esClave = item.claves.map(normalizar).indexOf(normalizar(p)) !== -1;
+        if(esClave) todas[k].classList.add("clave-real");
+        else if(elegidas.indexOf(p) !== -1) todas[k].classList.add("clave-falsa");
+      }
+      this.disabled = true;
+      registrarRespuesta(v.resultado, item.explica);
+    });
+  }
+  else if(juego.tipo.indexOf("opcion") === 0){
+    var cabecera = "";
+    if(juego.tipo === "opcion-ancla") cabecera = burbuja("Te dicen", escapar(item.frase));
+    else if(juego.tipo === "opcion-frase") cabecera = burbuja("Te dicen", item.frase);
+    else if(juego.tipo === "opcion-situacion") cabecera = burbuja("El intercambio", item.situacion.replace(/\n/g, "<br>"));
+    else if(juego.tipo === "opcion-contexto") cabecera = burbuja("La situación", item.contexto);
+    else if(juego.tipo === "opcion-superficial") cabecera = burbuja("La pregunta superficial", "«" + item.superficial + "»");
+    var orden = mezclar(item.opciones.map(function(texto, idx){ return {texto:texto, esCorrecta:idx === item.correcta}; }));
+    zona.innerHTML = cabecera + "<div class='opciones'>" + orden.map(function(o){
+      return "<button class='opcion' type='button' data-correcta='" + (o.esCorrecta ? "1" : "0") + "'>" +
+        escapar(o.texto) + "</button>";
+    }).join("") + "</div>";
+    var opciones = zona.querySelectorAll(".opcion");
+    for(var m = 0; m < opciones.length; m++){
+      opciones[m].addEventListener("click", function(){
+        var acerto = this.getAttribute("data-correcta") === "1";
+        for(var n = 0; n < opciones.length; n++){
+          opciones[n].disabled = true;
+          if(opciones[n].getAttribute("data-correcta") === "1") opciones[n].classList.add("correcta");
+        }
+        if(!acerto) this.classList.add("incorrecta");
+        revelarAncla(zona, item);
+        registrarRespuesta(acerto ? 2 : 0, item.explica);
+      });
+    }
+  }
+  else { /* juegos de escribir */
+    var cab = "", placeholder = "";
+    if(juego.tipo === "escribe-ancla"){
+      cab = burbuja("Te dicen", escapar(item.frase));
+      placeholder = "Ej.: ¿Qué te llevó a…?";
+    } else if(juego.tipo === "escribe-espejo"){
+      cab = burbuja("Te dicen", item.frase);
+      placeholder = "Ej.: ¿…?";
+    } else {
+      cab = burbuja("La situación", escapar(item.contexto)) +
+        "<p class='pista' style='display:block'>Pregunta superficial a evitar: «" + escapar(item.superficial) + "»</p>";
+      placeholder = "Ej.: ¿Qué te llevó a…?";
+    }
+    zona.innerHTML = cab +
+      "<label class='rotulo-campo' for='campo-respuesta'>Tu respuesta</label>" +
+      "<input class='campo' id='campo-respuesta' type='text' autocomplete='off' placeholder='" + placeholder + "'>" +
+      "<button class='btn btn-principal btn-grande' id='btn-comprobar' type='button'>Comprobar</button>";
+    var comprobar = function(){
+      var texto = $("campo-respuesta").value;
+      var v, explicacion = item.explica;
+      if(juego.tipo === "escribe-ancla"){
+        v = validarAncla(texto, item.anclas || item.ancla);
+        if(v.motivo === "sin-ancla") explicacion = "Tu pregunta no nació de una palabra clave de la frase. Una buena ancla era «" + item.ancla + "». " + item.explica;
+        if(v.motivo === "muy-corta") explicacion = "Elegiste bien la palabra, pero la pregunta quedó muy corta para abrir conversación. " + item.explica;
+      } else if(juego.tipo === "escribe-espejo"){
+        v = validarEspejo(texto, item.ecos);
+        if(v.motivo === "con-eco-y-mas") explicacion = "Traías el eco, pero el espejo es solo el eco: sin añadir nada más. " + item.explica;
+        if(v.motivo === "sin-eco") explicacion = "Eso no repite el cierre de la frase. " + item.explica;
+      } else {
+        v = validarPivote(texto, item.temas);
+        if(v.motivo === "sin-tema") explicacion = "Buen arranque de fondo, pero no nombraste el tema de lo que te dijeron. " + item.explica;
+        if(v.motivo === "sin-arranque") explicacion = "Nombraste el tema, pero la pregunta sigue pidiendo datos. Gira al porqué o al cómo. " + item.explica;
+        if(v.motivo === "superficial") explicacion = "Esa pregunta pide datos y se responde en una palabra. " + item.explica;
+      }
+      $("campo-respuesta").disabled = true;
+      $("btn-comprobar").disabled = true;
+      if(juego.tipo === "escribe-ancla") revelarAncla(zona, item);
+      registrarRespuesta(v.resultado, explicacion);
+    };
+    $("btn-comprobar").addEventListener("click", comprobar);
+    $("campo-respuesta").addEventListener("keydown", function(e){
+      if(e.key === "Enter") comprobar();
+    });
+    setTimeout(function(){ var c = $("campo-respuesta"); if(c) c.focus(); }, 60);
+  }
+  arrancarReloj();
+}
+function burbuja(quien, contenidoHtml){
+  return "<div class='burbuja'><span class='quien'>" + quien + "</span>" + contenidoHtml + "</div>";
+}
+/* El resaltado aparece solo después de responder, como explicación:
+   antes regalaría la respuesta. */
+function revelarAncla(zona, item){
+  if(!item || !item.ancla) return;
+  var burbujaEl = zona.querySelector(".burbuja");
+  if(burbujaEl) burbujaEl.innerHTML =
+    "<span class='quien'>Te dicen</span>" + resaltarAncla(item.frase, item.ancla);
+}
+function resaltarAncla(frase, ancla){
+  var pos = normalizar(frase).indexOf(normalizar(ancla));
+  if(pos === -1) return escapar(frase);
+  /* Se busca la palabra real en la frase original, sin importar tildes. */
+  var palabras = frase.split(/(\s+)/), acumulado = 0, salida = "";
+  for(var i = 0; i < palabras.length; i++){
+    var trozo = palabras[i];
+    if(normalizar(trozo) === normalizar(ancla) && salida.indexOf("ancla-resaltada") === -1){
+      salida += "<span class='ancla-resaltada'>" + escapar(trozo) + "</span>";
+    } else salida += escapar(trozo);
+    acumulado += trozo.length;
+  }
+  return salida;
+}
+function arrancarReloj(){
+  detenerReloj();
+  var barra = $("barra-tiempo");
+  if(partida.nivel !== 3){ barra.style.display = "none"; return; }
+  barra.style.display = "block";
+  partida.segRestantes = 30;
+  $("barra-tiempo-relleno").style.width = "100%";
+  partida.temporizador = setInterval(function(){
+    partida.segRestantes -= 0.25;
+    $("barra-tiempo-relleno").style.width = Math.max(0, partida.segRestantes / 30 * 100) + "%";
+    if(partida.segRestantes <= 0){
+      detenerReloj();
+      if(!partida.resuelta){
+        var zona = $("juego-zona");
+        var controles = zona.querySelectorAll("button,input");
+        for(var i = 0; i < controles.length; i++) controles[i].disabled = true;
+        revelarAncla(zona, itemActual());
+        registrarRespuesta(0, "Se acabó el tiempo de esta ronda. " + itemActual().explica);
+      }
+    }
+  }, 250);
+}
+function detenerReloj(){
+  if(partida && partida.temporizador){ clearInterval(partida.temporizador); partida.temporizador = null; }
+}
+function registrarRespuesta(resultado, explicacion){
+  if(!partida || partida.resuelta) return; /* una sola vez por ronda */
+  partida.resuelta = true;
+  detenerReloj();
+  var puntos = puntosPara(resultado, partida.nivel, partida.segRestantes);
+  partida.puntos += puntos;
+  if(resultado === 2) partida.aciertos++;
+  progreso.puntos += puntos;
+  progreso.rondas++;
+  if(resultado === 2) progreso.aciertos++;
+  var porHab = progreso.porHabilidad[partida.habilidad];
+  porHab.puntos += puntos; porHab.rondas++;
+  if(resultado === 2) porHab.aciertos++;
+  $("marcador-puntos").textContent = partida.puntos + " puntos";
+  $("barra-progreso").style.width = Math.round(100 * (partida.indice + 1) / partida.items.length) + "%";
+  var retro = $("juego-retro");
+  retro.className = "retro visible " + (resultado === 2 ? "bien" : (resultado === 1 ? "parcial" : "mal"));
+  $("retro-titulo").textContent = resultado === 2 ? "¡Eso es!" :
+    (resultado === 1 ? "Casi: vas por buen camino" : "Esa no era");
+  $("retro-texto").innerHTML = escapar(explicacion) +
+    " <span class='puntos-ganados'>+" + puntos + " puntos</span>";
+  $("btn-siguiente").textContent = partida.indice + 1 >= partida.items.length ?
+    "Ver mi resultado" : "Siguiente ronda";
+  pintarCifras();
+}
+function siguienteRonda(){
+  if(partida.indice + 1 >= partida.items.length){ terminarPartida(); return; }
+  partida.indice++;
+  pintarRonda();
+}
+function terminarPartida(){
+  detenerReloj();
+  progreso.sesiones++;
+  /* Racha: un día jugado suma si ayer también se jugó. */
+  var hoy = new Date(); hoy.setHours(0,0,0,0);
+  var hoyTexto = hoy.toISOString().slice(0,10);
+  if(progreso.ultimoDia !== hoyTexto){
+    var ayer = new Date(hoy.getTime() - 24*60*60*1000).toISOString().slice(0,10);
+    progreso.racha = (progreso.ultimoDia === ayer) ? progreso.racha + 1 : 1;
+    progreso.ultimoDia = hoyTexto;
+  }
+  var claveMejor = partida.habilidad + "-" + partida.juego.id + "-" + partida.nivel;
+  if(!progreso.mejores[claveMejor] || partida.puntos > progreso.mejores[claveMejor]){
+    progreso.mejores[claveMejor] = partida.puntos;
+  }
+  pintarCifras();
+  var total = partida.items.length;
+  var estrellas = partida.aciertos >= 5 ? 3 : (partida.aciertos >= 3 ? 2 : (partida.aciertos >= 1 ? 1 : 0));
+  var estrellaSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+  $("resultado-estrellas").innerHTML = [0,1,2].map(function(i){
+    return estrellaSvg.replace("<svg", "<svg class='" + (i < estrellas ? "llena" : "") + "'");
+  }).join("");
+  $("resultado-titulo").textContent = partida.aciertos >= 5 ? "Conversación dominada" :
+    (partida.aciertos >= 3 ? "Buena conversación" : "A seguir practicando");
+  $("resultado-puntos").textContent = partida.puntos + " puntos";
+  $("resultado-detalle").textContent = "Acertaste " + partida.aciertos + " de " + total +
+    " rondas en «" + partida.juego.nombre + "» (nivel " + partida.nivel + "). " +
+    "Tu racha va en " + progreso.racha + (progreso.racha === 1 ? " día." : " días.");
+  $("resultado-consejo").textContent = HABILIDADES[partida.habilidad].consejo +
+    " Guarda tu avance en «Mi progreso» para no perderlo.";
+  mostrarVista("vista-resultado");
+}
+
+/* ---------- Conexiones de la pantalla ---------- */
+document.querySelectorAll("[data-abrir-habilidad]").forEach(function(b){
+  b.addEventListener("click", function(){ abrirHabilidad(this.getAttribute("data-abrir-habilidad")); });
+});
+document.querySelectorAll("[data-volver-inicio]").forEach(function(b){
+  b.addEventListener("click", function(){ detenerReloj(); mostrarVista("vista-inicio"); });
+});
+document.querySelectorAll(".nivel-btn").forEach(function(b){
+  b.addEventListener("click", function(){ elegirNivel(Number(this.getAttribute("data-nivel"))); });
+});
+$("btn-empezar").addEventListener("click", function(){
+  $("titulo-habilidades").scrollIntoView({behavior:"smooth"});
+});
+$("btn-como").addEventListener("click", function(){
+  $("como-funciona").scrollIntoView({behavior:"smooth"});
+});
+$("btn-ir-acceso").addEventListener("click", function(){ mostrarVista("vista-acceso"); });
+$("btn-ir-admin").addEventListener("click", function(){ mostrarVista("vista-admin"); });
+$("btn-ir-progreso").addEventListener("click", function(){ pintarCifras(); mostrarVista("vista-progreso"); });
+$("btn-salir").addEventListener("click", salir);
+$("btn-entrar-codigo").addEventListener("click", entrarConCodigo);
+$("btn-entrar-admin").addEventListener("click", entrarAdmin);
+$("campo-clave").addEventListener("keydown", function(e){ if(e.key === "Enter") entrarAdmin(); });
+$("btn-crear-cortesia").addEventListener("click", crearCortesia);
+$("btn-copiar-codigo").addEventListener("click", function(){ copiarTexto($("codigo-nuevo").value, this); });
+$("btn-generar-progreso").addEventListener("click", generarCodigoProgreso);
+$("btn-copiar-progreso").addEventListener("click", function(){ copiarTexto($("codigo-progreso").value, this); });
+$("btn-importar").addEventListener("click", importarProgreso);
+$("btn-siguiente").addEventListener("click", siguienteRonda);
+$("btn-abandonar").addEventListener("click", function(){
+  detenerReloj(); abrirHabilidad(partida.habilidad);
+});
+$("btn-otra-vez").addEventListener("click", function(){
+  iniciarPartida(partida.habilidad, partida.juego.id, partida.nivel);
+});
+$("btn-otros-juegos").addEventListener("click", function(){ abrirHabilidad(partida.habilidad); });
+
+pintarSesion();
+pintarCifras();
+</script>
+</body>
+</html>
