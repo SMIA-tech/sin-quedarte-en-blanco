@@ -214,6 +214,42 @@
   .barra-habilidad .fila{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;flex-wrap:wrap;gap:6px}
   .barra-habilidad .riel{height:14px;background:var(--superficie-2);border-radius:999px;overflow:hidden}
   .barra-habilidad .riel i{display:block;height:100%;border-radius:999px}
+
+  /* Academia */
+  .academia-previa{background:linear-gradient(135deg,var(--superficie),var(--superficie-2));border:1px solid var(--borde);
+    border-radius:22px;padding:26px;margin:0 0 30px;box-shadow:var(--sombra)}
+  .academia-previa p{color:var(--tinta-suave);max-width:68ch}
+  .academia-temas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+  .academia-temas span{background:var(--superficie);border:1px solid var(--borde);border-radius:999px;padding:7px 13px;font-weight:700;font-size:.92rem}
+  .academia-cabecera{background:linear-gradient(135deg,var(--verde-oscuro),var(--verde) 60%,var(--azul));color:#fff;
+    border-radius:26px;padding:36px 30px;margin-bottom:22px;box-shadow:var(--sombra)}
+  .academia-cabecera h2{font-size:clamp(2rem,5vw,3rem)}
+  .academia-cabecera p{max-width:66ch;margin:0;opacity:.96}
+  .academia-indice{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .academia-indice a{background:var(--superficie);border:1px solid var(--borde);border-radius:999px;padding:9px 15px;
+    color:var(--tinta);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+  .leccion{background:var(--superficie);border:1px solid var(--borde);border-radius:22px;padding:28px;margin-bottom:20px;box-shadow:var(--sombra)}
+  .leccion h3{font-size:1.65rem}
+  .leccion h4{font-size:1.08rem;margin:22px 0 8px;color:var(--verde-oscuro)}
+  @media (prefers-color-scheme: dark){.leccion h4{color:var(--verde)}}
+  .leccion p,.leccion li{color:var(--tinta-suave)}
+  .leccion strong{color:var(--tinta)}
+  .leccion ul,.leccion ol{padding-left:1.35em;margin:0 0 1em}
+  .leccion li{margin-bottom:.45em}
+  .idea-central{background:var(--superficie-2);border-left:6px solid var(--ambar);border-radius:14px;padding:16px 18px;margin:16px 0}
+  .idea-central p{margin:0;color:var(--tinta)}
+  .dialogo{background:var(--fondo);border:1px solid var(--borde);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .dialogo p{margin:0 0 .65em}.dialogo p:last-child{margin-bottom:0}
+  .dialogo .quien{font-weight:800;color:var(--verde-oscuro)}
+  @media (prefers-color-scheme: dark){.dialogo .quien{color:var(--verde)}}
+  .errores{background:var(--mal-fondo);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .errores h4{margin-top:0;color:var(--mal)}
+  .entrena{background:var(--bien-fondo);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .entrena h4{margin-top:0;color:var(--bien)}
+  .ruta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  @media (max-width:760px){.ruta{grid-template-columns:1fr}.leccion{padding:22px 18px}.academia-cabecera{padding:28px 20px}}
+  .ruta article{background:var(--fondo);border:1px solid var(--borde);border-radius:16px;padding:18px}
+  .ruta h4{margin-top:0}
   footer{margin-top:44px;color:var(--tinta-suave);font-size:.92rem;text-align:center}
 </style>
 </head>
@@ -223,6 +259,7 @@
   <div class="barra">
     <span class="chip-sesion"><span class="punto" id="punto-sesion"></span><span id="texto-sesion">Jugando como invitado · Nivel 1 abierto</span></span>
     <div class="barra-acciones">
+      <button class="btn btn-suave" id="btn-ir-academia" type="button">Academia</button>
       <button class="btn btn-suave" id="btn-ir-progreso" type="button">Mi progreso</button>
       <button class="btn btn-suave" id="btn-ir-admin" type="button" hidden>Panel administrador</button>
       <button class="btn" id="btn-ir-acceso" type="button">Entrar con código</button>
@@ -251,6 +288,7 @@
       devuelve el espejo y pregunta por lo que de verdad mueve a la otra persona.</p>
       <div class="portada-acciones">
         <button class="btn btn-coral btn-grande" id="btn-empezar" type="button">Empezar a jugar</button>
+        <button class="btn btn-grande" id="btn-academia" type="button">Entrar a la Academia</button>
         <button class="btn btn-grande" id="btn-como" type="button">Cómo se juega</button>
       </div>
     </div>
@@ -262,6 +300,18 @@
       <div class="cifra"><b id="cifra-sesiones">0</b><span>partidas jugadas</span></div>
     </div>
 
+
+    <div class="academia-previa">
+      <h2 class="seccion-titulo">Academia de conversación</h2>
+      <p>Antes de jugar, entiende qué estás entrenando. Aquí encuentras el fundamento de cada
+      habilidad, ejemplos de la vida caribeña, errores comunes y una ruta de estudio para avanzar
+      con calma. Puedes volver a la Academia en cualquier momento, también entre partidas.</p>
+      <div class="academia-temas" aria-label="Temas de la Academia">
+        <span>Qué es sostener una conversación</span><span>Anclaje por asociación</span>
+        <span>Espejo táctico</span><span>Pivote a motivaciones</span><span>Ruta por niveles</span>
+      </div>
+      <button class="btn btn-principal" type="button" data-ir-academia>Estudiar en la Academia</button>
+    </div>
     <h2 class="seccion-titulo" id="titulo-habilidades">Tres habilidades, nueve juegos</h2>
     <p class="seccion-sub">Cada habilidad se entrena con tres minijuegos y tres niveles.
     El nivel 1 está abierto para todo el mundo; con una cuenta de cortesía se abren todos.</p>
@@ -318,6 +368,198 @@
     </div>
   </section>
 
+
+  <!-- ============ ACADEMIA ============ -->
+  <section class="vista" id="vista-academia">
+    <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
+    <div class="academia-cabecera">
+      <h2>Academia de conversación</h2>
+      <p>Conversar bien no es tener un tema guardado para cada silencio. Es escuchar con atención,
+      reconocer lo que la otra persona acaba de entregar y responder desde ahí. Esta Academia explica
+      el fundamento de las tres habilidades del juego para que cada partida tenga sentido.</p>
+    </div>
+
+    <nav class="academia-indice" aria-label="Índice de la Academia">
+      <a href="#academia-conversar">Sostener una conversación</a>
+      <a href="#academia-anclaje">Anclaje por asociación</a>
+      <a href="#academia-espejo">Espejo táctico</a>
+      <a href="#academia-pivote">Pivote a motivaciones</a>
+      <a href="#academia-ruta">Ruta de estudio</a>
+    </nav>
+
+    <article class="leccion" id="academia-conversar">
+      <h3>Qué significa sostener una conversación</h3>
+      <p>Una conversación se sostiene cuando cada respuesta nace de lo que la otra persona dijo,
+      no de una lista preparada. Quien escucha bien no espera su turno para hablar de sí mismo:
+      recoge una palabra, una emoción o una decisión y ayuda a que la historia avance.</p>
+      <div class="idea-central"><p><strong>Idea central:</strong> casi nadie se queda sin tema por falta de
+      información. Se queda en blanco porque escucha la frase completa como un dato cerrado y no ve
+      las puertas que trae abiertas.</p></div>
+      <h4>Las tres puertas</h4>
+      <ul>
+        <li><strong>Las palabras con historia:</strong> lugares, personas, oficios, cambios y deseos que piden una pregunta.</li>
+        <li><strong>El cierre de la frase:</strong> a veces basta devolver las últimas palabras para que el otro profundice.</li>
+        <li><strong>La motivación:</strong> detrás de lo que alguien hace hay una razón, una dificultad o una esperanza.</li>
+      </ul>
+      <p>Las tres habilidades trabajan esas puertas en orden. Primero detectas, después acompañas
+      y luego profundizas. No son trucos para impresionar: son formas de prestar atención.</p>
+      <div class="errores"><h4>Errores que cortan la conversación</h4>
+        <ul>
+          <li>Cambiar de tema apenas aparece un silencio breve.</li>
+          <li>Hacer varias preguntas seguidas, como si fuera un interrogatorio.</li>
+          <li>Responder con una historia propia más larga que la que te contaron.</li>
+          <li>Pedir solo datos: cuánto cuesta, dónde queda, a qué hora abre.</li>
+          <li>Corregir o aconsejar antes de comprender lo que la persona quiso decir.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="leccion" id="academia-anclaje">
+      <h3>1 · Anclaje por asociación</h3>
+      <p>El anclaje consiste en identificar las palabras fértiles de una frase y construir la siguiente
+      pregunta desde una de ellas. Una palabra es fértil cuando guarda una historia posible: un lugar,
+      una persona, un cambio, un oficio, una pérdida, un deseo o una decisión.</p>
+      <h4>Fundamento</h4>
+      <p>La memoria funciona por asociaciones. Cuando alguien menciona el río, su abuela o el taller,
+      no está dando palabras sueltas: está señalando caminos que ya conoce. Preguntar desde ese punto
+      le facilita seguir, porque no tiene que inventar un tema nuevo. Tú solo eliges una puerta y la abres.</p>
+      <div class="dialogo">
+        <p><span class="quien">Te dicen:</span> «Mi mamá hace los mejores pasteles de la cuadra y nunca quiso venderlos».</p>
+        <p><strong>Palabras fértiles:</strong> mamá, pasteles, cuadra, nunca quiso venderlos.</p>
+        <p><span class="quien">Pregunta desde el ancla:</span> «¿Por qué crees que nunca quiso vender sus pasteles?»</p>
+      </div>
+      <p>Observa que la buena pregunta no pide solamente un dato. «¿De qué son los pasteles?» puede
+      servir un momento, pero la historia está en la decisión de no venderlos. El ancla más fértil
+      suele ser la que trae una tensión: algo que cambió, algo que se dejó de hacer o algo que se desea.</p>
+      <h4>Cómo practicarlo en la vida real</h4>
+      <ol>
+        <li>Escucha la frase completa sin interrumpir.</li>
+        <li>Subraya mentalmente dos o tres palabras con historia.</li>
+        <li>Elige una, no todas.</li>
+        <li>Pregunta por la historia, la razón o el momento, no solo por el dato.</li>
+      </ol>
+      <div class="errores"><h4>Errores comunes</h4>
+        <ul>
+          <li>Elegir la palabra más llamativa y abandonar lo que la persona estaba contando.</li>
+          <li>Preguntar por tres anclas a la vez.</li>
+          <li>Convertir el ancla en una anécdota propia.</li>
+          <li>Hacer una pregunta cerrada que se responde con sí o no.</li>
+        </ul>
+      </div>
+      <div class="entrena"><h4>Cómo se entrena aquí</h4>
+        <p><strong>Caza la palabra clave</strong> afina el ojo para detectar anclas.
+        <strong>Pregunta desde el ancla</strong> enseña a escoger la pregunta que abre historia.
+        <strong>Tu turno de preguntar</strong> te pone a escribirla con tus propias palabras.</p>
+      </div>
+      <button class="btn btn-principal" type="button" data-abrir-habilidad="anclaje">Entrenar anclaje por asociación</button>
+    </article>
+
+    <article class="leccion" id="academia-espejo">
+      <h3>2 · Espejo táctico</h3>
+      <p>El espejo consiste en repetir las últimas palabras importantes de la otra persona, con tono
+      tranquilo y reflexivo, y guardar silencio. No es burla ni imitación. Es una invitación breve
+      a ampliar lo que acaba de decir.</p>
+      <h4>Fundamento</h4>
+      <p>Cuando una persona escucha su propio cierre devuelto con respeto, siente que fue comprendida
+      y, al mismo tiempo, nota que su idea quedó abierta. Entonces suele explicar la razón, dar un
+      ejemplo o contar lo que no había dicho. El espejo baja la presión: no exige una respuesta
+      inmediata ni introduce un tema nuevo.</p>
+      <div class="dialogo">
+        <p><span class="quien">Te dicen:</span> «Trabajé años en Barranquilla, pero al final decidí quedarme en Ciénaga».</p>
+        <p><span class="quien">Espejo:</span> «¿Quedarte en Ciénaga?»</p>
+        <p>Después viene lo importante: el silencio. Si llenas el espacio enseguida, el espejo pierde fuerza.</p>
+      </div>
+      <h4>Cómo hacerlo bien</h4>
+      <ul>
+        <li>Repite solo el cierre con sentido, no toda la frase.</li>
+        <li>Ajusta el pronombre cuando haga falta: «mi taller» se devuelve como «tu taller».</li>
+        <li>Usa un tono de interés, nunca de duda burlona.</li>
+        <li>Espera. La otra persona necesita unos segundos para ordenar lo que sigue.</li>
+      </ul>
+      <div class="errores"><h4>Errores comunes</h4>
+        <ul>
+          <li>Repetir como loro, palabra por palabra y con el mismo tono.</li>
+          <li>Agregar una pregunta larga después del espejo.</li>
+          <li>Usarlo cuando la persona ya explicó todo y espera una respuesta tuya.</li>
+          <li>Convertirlo en interrogatorio: espejo, espejo, espejo, sin aportar nunca.</li>
+        </ul>
+      </div>
+      <div class="entrena"><h4>Cómo se entrena aquí</h4>
+        <p><strong>Elige el eco</strong> ayuda a reconocer el cierre correcto.
+        <strong>Escribe el espejo</strong> practica la forma breve y el cambio de pronombre.
+        <strong>¿Espejo o interrogatorio?</strong> enseña cuándo conviene usarlo y cuándo no.</p>
+      </div>
+      <button class="btn btn-principal" type="button" data-abrir-habilidad="espejo">Entrenar espejo táctico</button>
+    </article>
+
+    <article class="leccion" id="academia-pivote">
+      <h3>3 · Pivote a motivaciones</h3>
+      <p>El pivote es el giro desde las preguntas de datos hacia las preguntas de sentido. En vez de
+      quedarse en qué hace una persona o dónde trabaja, busca qué la llevó allí, qué aprendió,
+      qué le cuesta o qué cambiaría si pudiera.</p>
+      <h4>Fundamento</h4>
+      <p>Los datos ubican a una persona, pero las motivaciones la revelan. «¿Dónde vendes?» se responde
+      en tres segundos. «¿Qué te hizo quedarte vendiendo en el mercado?» abre una historia de familia,
+      necesidad, orgullo o esperanza. La gente recuerda mejor una conversación donde pudo hablar de
+      lo que le importa, no solo de lo que hace.</p>
+      <div class="dialogo">
+        <p><span class="quien">Pregunta de dato:</span> «¿Dónde queda tu taller?»</p>
+        <p><span class="quien">Pivote:</span> «¿Qué te llevó a montar el taller en ese barrio?»</p>
+        <p><span class="quien">Otro pivote:</span> «Si pudieras cambiar una sola cosa de tu trabajo, ¿cuál sería?»</p>
+      </div>
+      <h4>Formas de girar</h4>
+      <ul>
+        <li><strong>Del qué al porqué:</strong> «¿Qué te llevó a dedicarte a eso?»</li>
+        <li><strong>Del dónde al cómo:</strong> «¿Cómo llegaste a vivir en Santa Marta?»</li>
+        <li><strong>Del dato a la dificultad:</strong> «¿Cuál ha sido la parte más difícil?»</li>
+        <li><strong>Del presente al deseo:</strong> «¿Qué te gustaría que cambiara?»</li>
+      </ul>
+      <p>El pivote exige confianza y medida. Una pregunta profunda hecha demasiado pronto puede
+      incomodar. Primero escucha, ancla y acompaña; después gira.</p>
+      <div class="errores"><h4>Errores comunes</h4>
+        <ul>
+          <li>Hacer preguntas profundas como examen, una detrás de otra.</li>
+          <li>Preguntar por dolores íntimos sin que la persona haya abierto esa puerta.</li>
+          <li>Usar el porqué con tono de reclamo: «¿Y por qué hiciste eso?»</li>
+          <li>Olvidar lo que respondió y volver a los datos.</li>
+        </ul>
+      </div>
+      <div class="entrena"><h4>Cómo se entrena aquí</h4>
+        <p><strong>Del qué al porqué</strong> convierte preguntas superficiales.
+        <strong>¿Qué abre más?</strong> compara caminos según el contexto.
+        <strong>Escribe el pivote</strong> te hace formular el giro con tus palabras.</p>
+      </div>
+      <button class="btn btn-principal" type="button" data-abrir-habilidad="pivote">Entrenar pivote a motivaciones</button>
+    </article>
+
+    <article class="leccion" id="academia-ruta">
+      <h3>Ruta de estudio por niveles</h3>
+      <p>No intentes dominar las tres habilidades en una sola tarde. Avanza como quien aprende un
+      oficio: primero mirar, después hacer con ayuda y al final responder con naturalidad.</p>
+      <div class="ruta">
+        <article><h4>Nivel 1 · Con pistas</h4>
+          <p>Lee una lección, juega una partida y vuelve a la lección. Busca comprender por qué una
+          respuesta abre la conversación y otra la cierra.</p></article>
+        <article><h4>Nivel 2 · Sin pistas</h4>
+          <p>Entrena una habilidad por sesión. Escribe tus preguntas completas y revisa si nacen de
+          lo que la otra persona dijo.</p></article>
+        <article><h4>Nivel 3 · Contrarreloj</h4>
+          <p>Busca rapidez sin perder escucha. En una conversación real no hay reloj, pero sí hay
+          ritmo: responder a tiempo mantiene viva la confianza.</p></article>
+      </div>
+      <h4>Una semana sencilla de práctica</h4>
+      <ol>
+        <li><strong>Días 1 y 2:</strong> anclaje. En cada conversación, detecta tres palabras fértiles antes de responder.</li>
+        <li><strong>Días 3 y 4:</strong> espejo. Úsalo una vez por conversación y respeta el silencio siguiente.</li>
+        <li><strong>Días 5 y 6:</strong> pivote. Cambia una pregunta de dato por una de motivación.</li>
+        <li><strong>Día 7:</strong> juega una partida de cada habilidad y anota qué te costó más.</li>
+      </ol>
+      <div class="idea-central"><p><strong>Para recordar:</strong> detectar, acompañar y profundizar.
+      Si solo recuerdas eso, ya tienes una brújula para no quedarte en blanco.</p></div>
+      <button class="btn btn-coral" type="button" data-volver-inicio>Volver y empezar a jugar</button>
+    </article>
+  </section>
+
   <!-- ============ HABILIDAD ============ -->
   <section class="vista" id="vista-habilidad">
     <button class="btn volver" type="button" data-volver-inicio>← Volver al inicio</button>
@@ -336,6 +578,7 @@
       <span class="nota-nivel" id="nota-nivel"></span>
     </div>
     <div class="minijuegos" id="lista-minijuegos"></div>
+    <p style="margin-top:22px"><button class="btn btn-suave" type="button" data-ir-academia>Repasar esta habilidad en la Academia</button></p>
   </section>
 
   <!-- ============ JUEGO ============ -->
@@ -1393,6 +1636,17 @@ $("btn-empezar").addEventListener("click", function(){
 $("btn-como").addEventListener("click", function(){
   $("como-funciona").scrollIntoView({behavior:"smooth"});
 });
+
+function abrirAcademia(){
+  detenerReloj();
+  mostrarVista("vista-academia");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("[data-ir-academia]").forEach(function(b){
+  b.addEventListener("click", abrirAcademia);
+});
+$("btn-academia").addEventListener("click", abrirAcademia);
+$("btn-ir-academia").addEventListener("click", abrirAcademia);
 $("btn-ir-acceso").addEventListener("click", function(){ mostrarVista("vista-acceso"); });
 $("btn-ir-admin").addEventListener("click", function(){ mostrarVista("vista-admin"); });
 $("btn-ir-progreso").addEventListener("click", function(){ pintarCifras(); mostrarVista("vista-progreso"); });
