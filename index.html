@@ -397,11 +397,11 @@
       </div>
       <div class="panel">
         <h3>Administrador</h3>
-        <p>Solo para Yeiner: crea cuentas de cortesía y reparte códigos con días de acceso.</p>
-        <label class="rotulo-campo" for="campo-usuario">Usuario</label>
-        <input class="campo" id="campo-usuario" type="text" autocomplete="username" placeholder="yeiner">
-        <label class="rotulo-campo" for="campo-clave">Clave</label>
-        <input class="campo" id="campo-clave" type="password" autocomplete="current-password" placeholder="Tu clave de administrador">
+        <p>Solo para Yeiner: crea cuentas de cortesía y reparte códigos con días de acceso.
+        Tu llave privada no está en esta página ni en el código: solo tú la tienes.</p>
+        <label class="rotulo-campo" for="campo-llave">Tu llave privada de administrador</label>
+        <input class="campo" id="campo-llave" type="password" autocomplete="off" spellcheck="false" placeholder="Pega tu llave privada">
+        <p id="nota-llave-guardada" hidden>En este equipo ya hay una llave guardada: puedes entrar sin pegarla.</p>
         <button class="btn btn-grande" id="btn-entrar-admin" type="button">Entrar como administrador</button>
       </div>
     </div>
@@ -441,6 +441,9 @@
         <ul class="lista-cuentas" id="lista-cuentas">
           <li><span>Todavía no has creado cuentas en esta sesión.</span></li>
         </ul>
+        <p style="margin-top:16px">Tu llave quedó guardada solo en este equipo, para que no tengas
+        que pegarla cada vez. Si este equipo no es tuyo, quítala al terminar.</p>
+        <button class="btn btn-suave" id="btn-quitar-llave" type="button">Quitar la llave de este equipo</button>
       </div>
     </div>
   </section>
@@ -618,6 +621,62 @@ function decodificar(prefijo, codigo){
     while(normal.length % 4) normal += "=";
     return JSON.parse(decodeURIComponent(escape(atob(normal))));
   }catch(e){ return null; }
+}
+/* Códigos de cortesía firmados: solo quien tiene la llave privada de
+   Yeiner puede crearlos; la página solo comprueba la firma. */
+function b64urlDeBytes(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function bytesDeB64url(texto){
+  var b64 = texto.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function llavePublica(){
+  return crypto.subtle.importKey("jwk", LLAVE_PUBLICA,
+    {name:"ECDSA", namedCurve:"P-256"}, false, ["verify"]);
+}
+function importarLlavePrivada(d){
+  var jwk = {kty:"EC", crv:"P-256", x:LLAVE_PUBLICA.x, y:LLAVE_PUBLICA.y, d:d};
+  return crypto.subtle.importKey("jwk", jwk,
+    {name:"ECDSA", namedCurve:"P-256"}, false, ["sign"]);
+}
+/* Una llave pegada solo vale si firma algo que la llave pública reconoce. */
+function comprobarLlave(d){
+  return importarLlavePrivada(d).then(function(privada){
+    var prueba = new TextEncoder().encode("sin-quedarte-en-blanco");
+    return crypto.subtle.sign({name:"ECDSA", hash:"SHA-256"}, privada, prueba)
+      .then(function(firma){
+        return llavePublica().then(function(publica){
+          return crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, publica, firma, prueba);
+        });
+      }).then(function(valida){ return valida ? privada : null; });
+  }).catch(function(){ return null; });
+}
+function crearCodigoCortesia(privada, datos){
+  var cuerpo = b64urlDeBytes(new TextEncoder().encode(JSON.stringify(datos)));
+  return crypto.subtle.sign({name:"ECDSA", hash:"SHA-256"}, privada,
+      new TextEncoder().encode(cuerpo))
+    .then(function(firma){
+      return "SQEB2-" + cuerpo + "." + b64urlDeBytes(new Uint8Array(firma));
+    });
+}
+function leerCodigoCortesia(codigo){
+  var limpio = String(codigo || "").trim().replace(/\s+/g, "");
+  if(limpio.indexOf("SQEB2-") !== 0) return Promise.resolve(null);
+  var partes = limpio.slice(6).split(".");
+  if(partes.length !== 2) return Promise.resolve(null);
+  return llavePublica().then(function(publica){
+    return crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, publica,
+      bytesDeB64url(partes[1]), new TextEncoder().encode(partes[0]));
+  }).then(function(valida){
+    if(!valida) return null;
+    return JSON.parse(new TextDecoder().decode(bytesDeB64url(partes[0])));
+  }).catch(function(){ return null; });
 }
 /* ================= FIN LÓGICA PURA ================= */
 
@@ -803,7 +862,11 @@ var MINIJUEGOS = {
 };
 
 /* ---------- Estado ---------- */
-var CLAVE_ADMIN = "macondo2026"; /* provisional: Yeiner la puede cambiar */
+/* Llave pública del administrador: sirve para comprobar que un código
+   de cortesía lo creó Yeiner. No es un secreto y puede estar en el código.
+   La llave privada no vive aquí: la pega Yeiner al entrar. */
+var LLAVE_PUBLICA = {kty:"EC", crv:"P-256", x:"vR28QqXARIl-cgtUr2cJiXQ5mDMA00hU1TONKp02-hw", y:"8w7smInEKA2d6_zvn3kaHYMPUgudlnS5IMKrbuWv8ZI"};
+var llaveAdmin = null; /* CryptoKey privada, solo en memoria de esta ventana */
 var sesion = {tipo:"invitado", nombre:"Invitado", vence:null};
 var progreso = progresoVacio();
 var cuentasCreadas = [];
@@ -863,7 +926,11 @@ function pintarSesion(){
 }
 function entrarConCodigo(){
   ocultarMensaje("mensaje-acceso");
-  var datos = decodificar("SQEB", $("campo-codigo").value);
+  if(!window.crypto || !crypto.subtle){
+    mensaje("mensaje-acceso","Este navegador no puede comprobar códigos aquí. Abre el juego desde su enlace publicado.","error");
+    return;
+  }
+  leerCodigoCortesia($("campo-codigo").value).then(function(datos){
   if(!datos || datos.tipo !== "cortesia"){
     mensaje("mensaje-acceso","Ese código no se reconoce. Revisa que esté completo, tal como te lo entregaron.","error");
     return;
@@ -878,20 +945,44 @@ function entrarConCodigo(){
   pintarSesion();
   mensaje("mensaje-acceso","Bienvenido, " + datos.nombre + ". Todos los niveles están abiertos para ti.","ok");
   setTimeout(function(){ mostrarVista("vista-inicio"); }, 900);
+  });
 }
 function entrarAdmin(){
   ocultarMensaje("mensaje-acceso");
-  var usuario = normalizar($("campo-usuario").value);
-  var clave = $("campo-clave").value;
-  if(usuario !== "yeiner" || clave !== CLAVE_ADMIN){
-    mensaje("mensaje-acceso","Usuario o clave incorrectos. Inténtalo de nuevo.","error");
+  if(!window.crypto || !crypto.subtle){
+    mensaje("mensaje-acceso","Este navegador no puede comprobar la llave aquí. Abre el juego desde su enlace publicado.","error");
     return;
   }
-  sesion = {tipo:"admin", nombre:"Yeiner", vence:null};
+  var pegada = $("campo-llave").value.trim();
+  var guardada = "";
+  try{ guardada = localStorage.getItem("sqeb-llave-admin") || ""; }catch(e){}
+  var d = pegada || guardada;
+  if(!d){
+    mensaje("mensaje-acceso","Pega tu llave privada de administrador.","error");
+    return;
+  }
+  comprobarLlave(d).then(function(privada){
+    if(!privada){
+      mensaje("mensaje-acceso","Esa llave no es la de administrador. Revisa que esté completa.","error");
+      return;
+    }
+    llaveAdmin = privada;
+    try{ localStorage.setItem("sqeb-llave-admin", d); }catch(e){}
+    $("campo-llave").value = "";
+    sesion = {tipo:"admin", nombre:"Yeiner", vence:null};
+    pintarSesion();
+    mostrarVista("vista-admin");
+  });
+}
+function quitarLlave(){
+  try{ localStorage.removeItem("sqeb-llave-admin"); }catch(e){}
+  llaveAdmin = null;
+  sesion = {tipo:"invitado", nombre:"Invitado", vence:null};
   pintarSesion();
-  mostrarVista("vista-admin");
+  mostrarVista("vista-inicio");
 }
 function salir(){
+  llaveAdmin = null;
   sesion = {tipo:"invitado", nombre:"Invitado", vence:null};
   pintarSesion();
   mostrarVista("vista-inicio");
@@ -904,13 +995,21 @@ function crearCortesia(){
     mensaje("mensaje-admin","Escribe el nombre de la persona para crear su cuenta.","error");
     return;
   }
+  if(!llaveAdmin){
+    mensaje("mensaje-admin","Vuelve a entrar como administrador con tu llave para crear cuentas.","error");
+    return;
+  }
   var vence = Date.now() + dias * 24 * 60 * 60 * 1000;
-  var codigo = codificar("SQEB", {tipo:"cortesia", nombre:nombre, vence:vence});
-  cuentasCreadas.unshift({nombre:nombre, dias:dias, vence:vence, codigo:codigo});
-  $("codigo-nuevo").value = codigo;
-  $("zona-codigo-nuevo").hidden = false;
-  pintarCuentas();
-  mensaje("mensaje-admin","Cuenta creada para " + nombre + " por " + dias + " días. Entrégale el código tal cual.","ok");
+  crearCodigoCortesia(llaveAdmin, {tipo:"cortesia", nombre:nombre, vence:vence})
+  .then(function(codigo){
+    cuentasCreadas.unshift({nombre:nombre, dias:dias, vence:vence, codigo:codigo});
+    $("codigo-nuevo").value = codigo;
+    $("zona-codigo-nuevo").hidden = false;
+    pintarCuentas();
+    mensaje("mensaje-admin","Cuenta creada para " + nombre + " por " + dias + " días. Entrégale el código tal cual.","ok");
+  }).catch(function(){
+    mensaje("mensaje-admin","No se pudo crear el código. Vuelve a entrar como administrador e inténtalo de nuevo.","error");
+  });
 }
 function pintarCuentas(){
   var lista = $("lista-cuentas");
@@ -1300,6 +1399,10 @@ $("btn-ir-progreso").addEventListener("click", function(){ pintarCifras(); mostr
 $("btn-salir").addEventListener("click", salir);
 $("btn-entrar-codigo").addEventListener("click", entrarConCodigo);
 $("btn-entrar-admin").addEventListener("click", entrarAdmin);
+$("btn-quitar-llave").addEventListener("click", quitarLlave);
+try{
+  if(localStorage.getItem("sqeb-llave-admin")) $("nota-llave-guardada").hidden = false;
+}catch(e){}
 $("campo-clave").addEventListener("keydown", function(e){ if(e.key === "Enter") entrarAdmin(); });
 $("btn-crear-cortesia").addEventListener("click", crearCortesia);
 $("btn-copiar-codigo").addEventListener("click", function(){ copiarTexto($("codigo-nuevo").value, this); });
